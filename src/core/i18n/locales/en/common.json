@@ -1,0 +1,59 @@
+{
+  "app": { "name": "KCM Mobile" },
+  "action": {
+    "save": "Save", "cancel": "Cancel", "confirm": "Confirm", "retry": "Retry", "close": "Close",
+    "back": "Back", "search": "Search", "clear": "Clear", "done": "Done", "submit": "Submit",
+    "retake": "Retake", "remove": "Remove", "takePhoto": "Take photo", "gallery": "Choose from gallery",
+    "scan": "Scan barcode", "captureLocation": "Capture location", "selectAll": "Select all",
+    "openGallery": "Open component gallery", "changeTheme": "Switch theme", "showToast": "Show toast",
+    "showDialog": "Show dialog", "showSheet": "Show bottom sheet", "viewPhoto": "View photo"
+  },
+  "state": {
+    "loading": "Loading…", "emptyTitle": "Nothing here yet", "emptyMessage": "No records to show.",
+    "errorTitle": "Something went wrong", "errorMessage": "Could not load data. Please try again.",
+    "offline": "You are offline. Changes will sync later."
+  },
+  "field": {
+    "select": "Select…", "searchOptions": "Search options", "noOptions": "No options",
+    "dateNone": "Pick a date", "photoRequired": "Photo required", "hidden": "Hidden",
+    "location": "Location", "scanHint": "Type or scan the code", "noScanner": "Scanner not available yet"
+  },
+  "validation": {
+    "required": "This field is required",
+    "min": "Must be at least {{value}}",
+    "max": "Must be at most {{value}}",
+    "maxLength": "At most {{value}} characters",
+    "pattern": "Invalid format",
+    "number": "Enter a valid number"
+  },
+  "gallery": {
+    "title": "Component gallery", "subtitle": "Preview of every shared component",
+    "typography": "Typography", "buttons": "Buttons", "badges": "Badges & status", "amounts": "Amounts",
+    "inputs": "Inputs", "feedback": "Feedback", "cards": "Cards & data", "approval": "Approval stepper",
+    "timeline": "Timeline", "charts": "Charts", "dynamicForm": "Dynamic form", "dynamicList": "Dynamic list",
+    "states": "States", "loadingBtn": "Loading", "disabledBtn": "Disabled", "positive": "Positive",
+    "negative": "Negative", "hiddenAmount": "No permission", "toastMsg": "Saved successfully",
+    "dialogTitle": "Delete record?", "dialogMsg": "This action cannot be undone.", "sheetTitle": "Bottom sheet",
+    "kpiVehicles": "Vehicles on site", "kpiRevenue": "Revenue", "kpiOverdue": "Overdue", "kpiAlerts": "Open alerts",
+    "chartTitle": "Engine hours this week", "mapTitle": "Live map", "mapHint": "Map appears in the tracking module",
+    "formSubmitted": "Form submitted", "itemPressed": "Item opened", "listEmpty": "Show empty list",
+    "listError": "Show error", "listLoading": "Show loading", "listData": "Show data"
+  },
+  "demo": {
+    "expense": {
+      "title": "Add expense", "submit": "Save expense", "date": "Date", "category": "Category",
+      "fuel": "Fuel", "food": "Food", "repair": "Repair", "other": "Other", "otherNote": "Describe the expense",
+      "qty": "Quantity", "rate": "Rate", "total": "Total", "bill": "Bill photo", "paid": "Paid in cash",
+      "remark": "Remark", "remarkHint": "Optional note", "details": "Details", "amounts": "Amounts"
+    },
+    "approval": { "stores": "Stores", "purchase": "Purchase", "chief": "Chief Accountant", "md": "MD" },
+    "status": { "approved": "Approved", "pending": "Pending", "rejected": "Rejected", "open": "Open" },
+    "timeline": {
+      "created": "Request created", "stage1": "Stores approved", "stage2": "Purchase approved",
+      "waiting": "Waiting for Chief Accountant"
+    },
+    "list": { "customer": "Customer", "site": "Site", "overdue": "Overdue days", "balance": "Balance", "due": "Due date" }
+  },
+  "filter": { "all": "All", "sort": "Sort" },
+  "tabs": { "overview": "Overview", "history": "History", "documents": "Documents" }
+}

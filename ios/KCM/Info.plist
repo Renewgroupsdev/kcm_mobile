@@ -35,7 +35,15 @@
 		<true/>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<string>Save the location of work photos and show project sites.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take vehicle work photos, bill photos and scan item barcodes.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Attach bill photos from your gallery.</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>MaterialDesignIcons.ttf</string>
+	</array>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
