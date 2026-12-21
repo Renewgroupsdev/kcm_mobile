@@ -7,6 +7,7 @@ import { useSessionStore } from './sessionStore';
 
 const TWELVE_HOURS = 12 * 3600 * 1000;
 
+
 /** Logs in with phone + password. @throws ApiError UNAUTHORIZED with messageKey auth.invalidCredentials */
 export async function login(phone: string, password: string, remember = true): Promise<void> {
   const res = await repositories.auth.login(phone, password);

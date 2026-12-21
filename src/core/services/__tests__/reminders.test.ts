@@ -7,10 +7,10 @@ jest.mock('@/core/services/notifications', () => ({
   scheduleLocal: (i: { id?: string }) => mockSchedule(i), cancelNotification: (id: string) => mockCancel(id),
 }));
 
-const store = new Map<string, string>();
+const mockStore = new Map<string, string>();
 jest.mock('@/core/storage/storage', () => ({
-  getItem: async (k: string) => (store.has(k) ? JSON.parse(store.get(k) as string) : null),
-  setItem: async (k: string, v: unknown) => { store.set(k, JSON.stringify(v)); },
+  getItem: async (k: string) => (mockStore.has(k) ? JSON.parse(mockStore.get(k) as string) : null),
+  setItem: async (k: string, v: unknown) => { mockStore.set(k, JSON.stringify(v)); },
 }));
 
 const user = { id: 'u1' } as User;
@@ -25,7 +25,7 @@ beforeAll(() => {
   registerReminderProvider({ id: 'broken', enabled: () => true, collect: async () => { if (fail) { throw new Error('boom'); } return []; } });
   registerReminderProvider({ id: 'off', enabled: () => false, collect: async () => { throw new Error('must not run'); } });
 });
-beforeEach(() => { store.clear(); mockSchedule.mockClear(); mockCancel.mockClear(); items = []; fail = false; });
+beforeEach(() => { mockStore.clear(); mockSchedule.mockClear(); mockCancel.mockClear(); items = []; fail = false; });
 
 describe('ReminderScheduler', () => {
   it('has a provider registry', () => {

@@ -3,7 +3,8 @@ import { Image, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { makeStyles } from '@/core/theme';
 import { PhotoValue } from '@/domain/models/common';
-import { capturePhoto, pickPhoto } from '@/core/services/camera';
+import { capturePhoto, CameraPermissionError, CameraUnavailableError, pickPhoto } from '@/core/services/camera';
+import { toast } from '@/core/ui/toastStore';
 import { formatDateTime } from '@/core/utils/date';
 import { AppText } from '../atoms/AppText';
 import { Button } from '../atoms/Button';
@@ -45,6 +46,8 @@ export function PhotoField({ label, helper, error, required, value, onChange, al
       if (p) {
         onChange(p);
       }
+    } catch (e) {
+      toast.error(t(e instanceof CameraPermissionError ? 'worklog.cameraNeeded' : e instanceof CameraUnavailableError ? 'scanner.noCamera' : 'error.unknown'));
     } finally {
       setBusy(false);
     }

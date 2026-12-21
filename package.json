@@ -32,6 +32,7 @@
     "react-i18next": "^18.0.4",
     "react-native": "0.89.1",
     "react-native-blob-util": "^1.2.0",
+    "react-native-data-scanner": "^0.1.2",
     "react-native-geolocation-service": "^5.3.1",
     "react-native-gesture-handler": "^3.5.1",
     "react-native-gifted-charts": "^1.4.83",

@@ -14,3 +14,4 @@ export * from './ProgressBar';
 export * from './Switch';
 export * from './Checkbox';
 export * from './RadioGroup';
+export * from './BrandLogo';

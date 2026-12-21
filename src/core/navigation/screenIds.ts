@@ -1,7 +1,7 @@
 /** Every screen id in the app (dot-separated: module.feature.screen). Pure constants: safe to import anywhere, incl. seed data. */
 export const SCREEN = {
   splash: 'auth.splash', login: 'auth.login', rolePicker: 'auth.rolePicker',
-  home: 'common.home', more: 'common.more', notifications: 'common.notifications', profile: 'common.profile',
+  home: 'common.home', more: 'common.more', notifications: 'common.notifications', profile: 'common.profile', language: 'common.language',
   notAllowed: 'common.notAllowed', devMenu: 'common.devMenu', gallery: 'common.gallery',
   worklog: 'accounts.worklog.list', expenses: 'accounts.expense.list', expenseAdd: 'accounts.expense.add',
   payslips: 'accounts.payslip.list', payslipDetail: 'accounts.payslip.detail', driverDocs: 'accounts.driverdocs', expenseTeam: 'accounts.expense.team', expenseTeamEmployee: 'accounts.expense.team.employee',

@@ -2,8 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { makeStyles } from '@/core/theme';
-import { hasBarcodeScanner, scanBarcode } from '@/core/services/camera';
-import { toast } from '@/core/ui/toastStore';
+import { scanBarcode } from '@/core/services/camera';
 import { Button } from '../atoms/Button';
 import { TextField } from './TextField';
 
@@ -19,15 +18,11 @@ export interface BarcodeFieldProps {
 
 const useStyles = makeStyles(t => ({ gap: { height: t.spacing.sm, marginTop: -t.spacing.md } }));
 
-/** Code input: type it or scan it (scanner is plugged in by the inventory module). */
+/** Code input: type it or scan it (phone's built-in scanner). */
 export function BarcodeField({ label, helper, error, required, value, onChange, disabled }: BarcodeFieldProps) {
   const s = useStyles();
   const { t } = useTranslation();
   const scan = async () => {
-    if (!hasBarcodeScanner()) {
-      toast.info(t('field.noScanner'));
-      return;
-    }
     const code = await scanBarcode();
     if (code) {
       onChange(code);

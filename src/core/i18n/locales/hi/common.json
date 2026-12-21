@@ -126,7 +126,9 @@
     "notAllowedTitle": "अनुमति नहीं",
     "notAllowedHint": "आपको इस स्क्रीन की अनुमति नहीं है।",
     "goHome": "होम पर जाएं",
-    "noNotifications": "कोई सूचना नहीं"
+    "noNotifications": "कोई सूचना नहीं",
+    "cancel": "[HI] Cancel",
+    "ok": "[HI] OK"
   },
   "dash": {
     "greeting": "नमस्ते, {{name}}",
@@ -167,7 +169,8 @@
     "myVehicleAlerts": "मेरे वाहन के अलर्ट",
     "shortcuts": "शॉर्टकट",
     "recentUpdates": "हाल के अपडेट",
-    "lastPayslip": "पिछली वेतन पर्ची"
+    "lastPayslip": "पिछली वेतन पर्ची",
+    "logoutConfirm": "[HI] Do you want to log out of KCM?"
   },
   "error": {
     "notToday": "केवल आज का काम शुरू कर सकते हैं",
@@ -1236,7 +1239,8 @@
     }
   },
   "app": {
-    "name": "[HI] केसीएम मोबाइल"
+    "name": "[HI] केसीएम मोबाइल",
+    "company": "KCM Enterprises"
   },
   "field": {
     "select": "[HI] चुनें…",
@@ -1272,10 +1276,21 @@
     "allow": "[HI] कैमरा अनुमति दें",
     "torch": "[HI] टॉर्च",
     "hint": "[HI] कैमरा बारकोड पर रखें या कोड टाइप करें",
-    "manual": "[HI] कोड हाथ से लिखें"
+    "manual": "[HI] कोड हाथ से लिखें",
+    "unsupported": "[HI] This phone cannot scan. Type the code instead."
   },
   "notif": {
     "markAllRead": "[HI] सभी पढ़ा हुआ करें",
     "swipeHint": "[HI] हटाने के लिए बाएँ स्वाइप करें"
+  },
+  "lang": {
+    "title": "[HI] Language",
+    "hint": "[HI] Choose the language for the whole app, then press OK.",
+    "current": "[HI] App language"
+  },
+  "more": {
+    "signedInAs": "[HI] Signed in as",
+    "account": "[HI] Account",
+    "logoutConfirm": "[HI] Do you want to log out of KCM?"
   }
 }

@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { BottomTabBarProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/atoms';
@@ -7,9 +7,13 @@ import { registry, SCREEN, useBadges, useNavConfig } from '@/core/navigation';
 import { useTheme } from '@/core/theme';
 import { MoreScreen } from '@/modules/common/screens/MoreScreen';
 import { guarded } from './GuardedScreen';
+import { AppTabBar } from './AppTabBar';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
+
+// Defined once outside the component: never recreated
+const renderTabBar = (props: BottomTabBarProps) => <AppTabBar {...props} />;
 
 /** Each tab is its own native stack whose first screen is the tab's root screen. */
 function tabStack(screenId: string, Component: React.ComponentType<Record<string, unknown>>) {
@@ -40,7 +44,7 @@ export function MainTabs() {
   const More = useMemo(() => tabStack(SCREEN.more, MoreScreen as React.ComponentType<Record<string, unknown>>), []);
 
   return (
-    <Tab.Navigator screenOptions={{ headerShown: false, tabBarActiveTintColor: c.primary, tabBarInactiveTintColor: c.textMuted, tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.border } }}>
+    <Tab.Navigator tabBar={renderTabBar} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: c.background } }}>
       {stacks.map(({ tab, Comp }) => {
         const n = tab.badgeSource ? badges[tab.badgeSource as keyof typeof badges] : 0;
         return Comp ? (

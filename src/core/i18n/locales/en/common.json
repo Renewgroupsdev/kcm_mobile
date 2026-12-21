@@ -1,6 +1,7 @@
 {
   "app": {
-    "name": "KCM Mobile"
+    "name": "KCM Mobile",
+    "company": "KCM Enterprises"
   },
   "action": {
     "save": "Save",
@@ -306,7 +307,8 @@
     "allow": "Allow camera",
     "torch": "Torch",
     "hint": "Point the camera at the barcode or type the code",
-    "manual": "Type code manually"
+    "manual": "Type code manually",
+    "unsupported": "This phone cannot scan. Type the code instead."
   },
   "nav": {
     "home": "Home",
@@ -375,7 +377,9 @@
     "notAllowedTitle": "Not allowed",
     "notAllowedHint": "You do not have access to this screen.",
     "goHome": "Go to Home",
-    "noNotifications": "No notifications"
+    "noNotifications": "No notifications",
+    "cancel": "Cancel",
+    "ok": "OK"
   },
   "dash": {
     "greeting": "Hello, {{name}}",
@@ -416,7 +420,8 @@
     "myVehicleAlerts": "Alerts for my vehicle",
     "shortcuts": "Shortcuts",
     "recentUpdates": "Recent updates",
-    "lastPayslip": "Last payslip"
+    "lastPayslip": "Last payslip",
+    "logoutConfirm": "Do you want to log out of KCM?"
   },
   "worklog": {
     "today": "Today",
@@ -1375,5 +1380,15 @@
   "notif": {
     "markAllRead": "Mark all read",
     "swipeHint": "Swipe left to delete"
+  },
+  "lang": {
+    "title": "Language",
+    "hint": "Choose the language for the whole app, then press OK.",
+    "current": "App language"
+  },
+  "more": {
+    "signedInAs": "Signed in as",
+    "account": "Account",
+    "logoutConfirm": "Do you want to log out of KCM?"
   }
 }

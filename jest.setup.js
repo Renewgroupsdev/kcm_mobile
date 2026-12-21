@@ -89,3 +89,5 @@ jest.mock('react-native-keychain', () => {
     resetGenericPassword: jest.fn(async o => { delete mockStore[o.service]; return true; }),
   };
 });
+
+jest.mock('react-native-data-scanner', () => ({ DataScanner: { scanBarcode: jest.fn(async () => { throw new Error('not supported in tests'); }) } }));

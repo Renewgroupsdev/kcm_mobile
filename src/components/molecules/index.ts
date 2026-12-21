@@ -17,3 +17,5 @@ export * from './OfflineBanner';
 export * from './PermissionGate';
 export * from './ConnectivityBanner';
 export * from './SwipeToDelete';
+export * from './LanguageSwitch';
+export * from './DialogHost';

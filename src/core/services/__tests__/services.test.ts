@@ -3,7 +3,8 @@ import { callNumber, openWhatsApp } from '@/core/services/phone';
 import { distanceMeters, isInsidePolygon } from '@/core/services/location';
 import { printToPdf, saveBase64Pdf } from '@/core/services/files';
 import { scheduleLocal, requestNotificationPermission } from '@/core/services/notifications';
-import { closeScanner, openScanner } from '@/core/services/camera';
+import { scanBarcode } from '@/core/services/camera';
+import { DataScanner } from 'react-native-data-scanner';
 
 const square = [{ lat: 0, lng: 0 }, { lat: 0, lng: 10 }, { lat: 10, lng: 10 }, { lat: 10, lng: 0 }];
 
@@ -43,12 +44,13 @@ describe('files / notifications / scanner', () => {
     expect(await requestNotificationPermission()).toBe(true);
     expect(await scheduleLocal({ title: 't', body: 'b', at: new Date() })).toBe('n1');
   });
-  it('scanner promise resolves with code or null', async () => {
-    const p = openScanner();
-    closeScanner('ABC123');
-    expect(await p).toBe('ABC123');
-    const q = openScanner();
-    closeScanner(null);
-    expect(await q).toBeNull();
+  it('scanner returns the code, null on cancel, null + message when unsupported', async () => {
+    const scan = DataScanner.scanBarcode as jest.Mock;
+    scan.mockResolvedValueOnce({ value: ' ABC123 ', format: 'qr' });
+    expect(await scanBarcode()).toBe('ABC123');
+    scan.mockRejectedValueOnce(new Error('User cancelled'));
+    expect(await scanBarcode()).toBeNull();
+    scan.mockRejectedValueOnce(new Error('not supported'));
+    expect(await scanBarcode()).toBeNull();
   });
 });

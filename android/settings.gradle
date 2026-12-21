@@ -4,3 +4,14 @@ extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autoli
 rootProject.name = 'KCM'
 include ':app'
 includeBuild('../node_modules/@react-native/gradle-plugin')
+
+// Some libraries (e.g. react-native-image-picker) still compile against an old SDK, but fbjni 0.8+ (React Native) needs 36+.
+// Force every Android library module to use the app's compileSdk.
+gradle.beforeProject { p ->
+    p.afterEvaluate { q ->
+        if (q.plugins.hasPlugin("com.android.library")) {
+            def sdk = q.rootProject.ext.has("compileSdkVersion") ? q.rootProject.ext.compileSdkVersion : 37
+            q.android.compileSdkVersion sdk
+        }
+    }
+}

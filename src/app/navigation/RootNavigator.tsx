@@ -31,7 +31,9 @@ function AppFlow() {
   const user = useSessionStore(s => s.user);
   const nav = useNavigationQuery(!!user);
   const config = useMemo(() => buildNavigation(nav.data ?? [], user), [nav.data, user]);
-  const screens = useMemo(() => registry.all().filter(d => d.module !== 'auth').map(d => ({ def: d, Comp: guarded(d) })), []);
+  const registered = registry.all().length; // re-read when screens are added (e.g. Fast Refresh) so every id has a stack route
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const screens = useMemo(() => registry.all().filter(d => d.module !== 'auth').map(d => ({ def: d, Comp: guarded(d) })), [registered]);
 
   useEffect(() => {
     const unsub = registerNotificationTapHandler(d => openNotificationTarget(d.type, d.entityId));

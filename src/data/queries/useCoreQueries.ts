@@ -19,7 +19,7 @@ export const useLogout = () => useApiMutation(() => r.auth.logout());
 export const useNotifications = () => useQuery({ queryKey: qk.notifications, queryFn: () => r.notification.list() });
 export const useMarkAllNotificationsRead = () => useApiMutation(() => r.notification.markAllRead(), [qk.notifications, ['badges']]);
 export const useDeleteNotification = () => useApiMutation((id: string) => r.notification.remove(id), [qk.notifications, ['badges']]);
-export const useMarkNotificationRead = () => useApiMutation((id: string) => r.notification.markRead(id), [qk.notifications]);
+export const useMarkNotificationRead = () => useApiMutation((id: string) => r.notification.markRead(id), [qk.notifications, ['badges']]);
 
 /** DynamicForm option loader: `optionsSource` (e.g. 'vehicles?scope=mine') -> cached master list -> { value, label }. */
 export function useOptionsLoader() {

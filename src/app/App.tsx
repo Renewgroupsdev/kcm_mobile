@@ -6,8 +6,9 @@ import { AppProviders } from '@/app/AppProviders';
 import { bootstrap } from '@/app/bootstrap';
 import { RootNavigator } from '@/app/navigation/RootNavigator';
 import { ConnectivityBanner } from '@/components/molecules/ConnectivityBanner';
+import { DialogHost } from '@/components/molecules/DialogHost';
 import { ToastHost } from '@/components/molecules/Toast';
-import { BarcodeScannerHost } from '@/core/services/camera/BarcodeScannerScreen';
+import { SplashScreen } from '@/modules/auth';
 
 /** App root: gestures > safe area > providers > navigator. Renders after bootstrap (i18n, mock DB, session restored). */
 export function App() {
@@ -20,9 +21,9 @@ export function App() {
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
         <AppProviders>
-          {ready ? <ConnectivityBanner /> : null}
+          {ready ? <ConnectivityBanner /> : <SplashScreen />}
           {ready ? <RootNavigator /> : null}
-          <BarcodeScannerHost />
+          <DialogHost />
           <ToastHost />
         </AppProviders>
       </SafeAreaProvider>
