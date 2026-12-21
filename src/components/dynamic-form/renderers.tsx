@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { makeStyles } from '@/core/theme';
 import { getCurrentPosition } from '@/core/services/location';
 import { toast } from '@/core/ui/toastStore';
-import { GeoPoint, PhotoValue } from '@/domain/models/media';
+import { GeoPoint, PhotoValue } from '@/domain/models/common';
 import { AppText } from '../atoms/AppText';
 import { AmountText } from '../atoms/AmountText';
 import { Button } from '../atoms/Button';

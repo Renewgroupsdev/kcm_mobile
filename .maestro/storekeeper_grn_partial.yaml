@@ -1,0 +1,22 @@
+appId: com.kcmenterprises.mobile
+name: Storekeeper records a partial GRN
+---
+- launchApp:
+    clearState: true
+- tapOn: "Phone number"
+- inputText: "9000000005"
+- tapOn: "Password"
+- inputText: "1234"
+- hideKeyboard
+- tapOn: "Log in"
+- tapOn: "Receive goods"
+- tapOn:
+    index: 0
+- tapOn: "Invoice no"
+- inputText: "INV-QA-001"
+- hideKeyboard
+- tapOn: "Received qty"
+  index: 0
+- inputText: "1"
+- tapOn: "Save"
+- assertVisible: "Partial.*"

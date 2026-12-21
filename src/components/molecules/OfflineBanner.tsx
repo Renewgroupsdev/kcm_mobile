@@ -10,8 +10,8 @@ const useStyles = makeStyles(t => ({
   text: { marginLeft: t.spacing.sm, flex: 1 },
 }));
 
-/** Offline notice. `visible` is driven by a connectivity hook in a later phase. */
-export function OfflineBanner({ visible = true }: { visible?: boolean }) {
+/** Offline notice. `visible` is driven by useConnectivity (see ConnectivityBanner); message overrides the default text. */
+export function OfflineBanner({ visible = true, message }: { visible?: boolean; message?: string }) {
   const s = useStyles();
   const { t } = useTranslation();
   if (!visible) {
@@ -20,7 +20,7 @@ export function OfflineBanner({ visible = true }: { visible?: boolean }) {
   return (
     <View style={s.bar} accessibilityRole="alert">
       <Icon name="wifi-off" color="warning" size={18} />
-      <AppText variant="bodySmall" color="warning" style={s.text}>{t('state.offline')}</AppText>
+      <AppText variant="bodySmall" color="warning" style={s.text}>{message ?? t('state.offline')}</AppText>
     </View>
   );
 }

@@ -1,6 +1,6 @@
 import { PermissionsAndroid, Platform } from 'react-native';
 import Geolocation from 'react-native-geolocation-service';
-import { GeoPoint } from '@/domain/models/media';
+import { GeoPoint } from '@/domain/models/common';
 import { logger } from '@/core/utils/logger';
 
 /** Asks for foreground location permission. @returns true when granted. */
@@ -36,3 +36,4 @@ export async function getCurrentPosition(timeoutMs = 8000): Promise<GeoPoint | n
     return null;
   }
 }
+export * from './geo';

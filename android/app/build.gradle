@@ -77,13 +77,19 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.kcm"
+    namespace "com.kcmenterprises.mobile"
     defaultConfig {
-        applicationId "com.kcm"
+        applicationId "com.kcmenterprises.mobile"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
+        // react-native-maps codegen uses a deprecated RN API; RN builds with -Werror, so keep it a warning.
+        externalNativeBuild {
+            cmake {
+                arguments "-DCMAKE_CXX_FLAGS=-Wno-error=deprecated-declarations"
+            }
+        }
     }
     signingConfigs {
         debug {
@@ -110,6 +116,7 @@ android {
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
+    implementation("androidx.core:core-splashscreen:1.0.1")
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")

@@ -1,0 +1,23 @@
+appId: com.kcmenterprises.mobile
+name: Operator starts and ends work
+---
+- launchApp:
+    clearState: true
+- tapOn: "Phone number"
+- inputText: "9000000008"
+- tapOn: "Password"
+- inputText: "1234"
+- hideKeyboard
+- tapOn: "Log in"
+- assertVisible: "START WORK"
+- tapOn: "START WORK"
+# Camera: grant permission once, then capture. On an emulator use the virtual scene camera.
+- tapOn: "Allow"
+  optional: true
+- tapOn: "Use photo"
+  optional: true
+- assertVisible: "Work started.*"
+- tapOn: "END WORK"
+- tapOn: "Use photo"
+  optional: true
+- assertVisible: "Work ended.*"

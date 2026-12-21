@@ -1,0 +1,19 @@
+appId: com.kcmenterprises.mobile
+name: Accountant logs a call
+---
+- launchApp:
+    clearState: true
+- tapOn: "Phone number"
+- inputText: "9000000003"
+- tapOn: "Password"
+- inputText: "1234"
+- hideKeyboard
+- tapOn: "Log in"
+- tapOn: "Call list"
+- tapOn:
+    index: 0
+- tapOn: "Log call result"
+- tapOn: "Promised to pay"
+  optional: true
+- tapOn: "Save"
+- assertVisible: "Call logged.*"

@@ -111,3 +111,12 @@ To learn more about React Native, take a look at the following resources:
 - [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
 - [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
 - [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+
+# KCM Mobile — project docs
+
+- `docs/API_SWAP_GUIDE.md` — every endpoint, DTOs, how to replace the mock API and enable server push.
+- `docs/QA_CHECKLIST.md` — role × platform × language matrix and notification deep-link matrix.
+- `docs/BUILD_AND_RELEASE.md` — build profiles, versioning, signing, Maps/push keys.
+- `.maestro/` — end-to-end flows (see its README).
+- `npm run i18n:check` — fails if an English key is missing in Tamil/Hindi or a `t('key')` has no English text.
+- Notifications: types, targets and channels live in `src/core/navigation/notificationRouter.ts`; local reminders in `src/core/services/reminders` (turn off with `AppConfig.notifications.localReminders = false` once the server pushes).

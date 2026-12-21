@@ -22,7 +22,7 @@ export function AppText({
     <Text
       {...rest}
       style={[
-        { color: theme.colors[color], fontSize: v.fontSize, lineHeight: v.lineHeight },
+        { color: theme.colors[color], fontSize: Math.round(v.fontSize * theme.fontScale), lineHeight: Math.round(v.lineHeight * theme.fontScale) },
         bold ? styles.bold : { fontWeight: v.fontWeight },
         align ? { textAlign: align } : null,
         tabular ? { fontVariant: ['tabular-nums'] } : null,

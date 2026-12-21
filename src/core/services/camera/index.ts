@@ -1,9 +1,9 @@
 import { launchCamera, launchImageLibrary, ImagePickerResponse } from 'react-native-image-picker';
-import { PhotoValue } from '@/domain/models/media';
+import { PhotoValue } from '@/domain/models/common';
 import { nowISO } from '@/core/utils/date';
 import { getCurrentPosition } from '@/core/services/location';
 
-const OPTIONS = { mediaType: 'photo' as const, quality: 0.7 as const, maxWidth: 1600, maxHeight: 1600, saveToPhotos: false };
+const OPTIONS = { mediaType: 'photo' as const, quality: 0.7 as const, maxWidth: 1280, maxHeight: 1280, saveToPhotos: false };
 
 async function toPhoto(res: ImagePickerResponse): Promise<PhotoValue | null> {
   const uri = res.assets?.[0]?.uri;
@@ -42,3 +42,6 @@ export function hasBarcodeScanner(): boolean {
 export async function scanBarcode(): Promise<string | null> {
   return scanner ? scanner() : null;
 }
+export * from './haptics';
+export * from './scannerStore';
+export * from './useLiveCamera';

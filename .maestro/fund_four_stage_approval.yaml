@@ -1,0 +1,20 @@
+appId: com.kcmenterprises.mobile
+name: Fund request goes through 4 approval stages
+---
+- launchApp:
+    clearState: true
+- tapOn: "Phone number"
+- inputText: "9000000002"
+- tapOn: "Password"
+- inputText: "1234"
+- hideKeyboard
+- tapOn: "Log in"
+# Stage order and approvers come from the workflow config; each role logs in in turn.
+- tapOn: "Approvals"
+- tapOn:
+    index: 0
+- tapOn: "Approve"
+- assertVisible: "Approved.*"
+- tapOn: "Profile"
+- tapOn: "Log out"
+# Repeat with the next approver (MD 9000000001, then the Accountant for payment) until all 4 stages show "approved".

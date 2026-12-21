@@ -15,3 +15,5 @@ export * from './Timeline';
 export * from './PhotoViewer';
 export * from './OfflineBanner';
 export * from './PermissionGate';
+export * from './ConnectivityBanner';
+export * from './SwipeToDelete';

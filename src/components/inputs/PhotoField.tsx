@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Image, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { makeStyles } from '@/core/theme';
-import { PhotoValue } from '@/domain/models/media';
+import { PhotoValue } from '@/domain/models/common';
 import { capturePhoto, pickPhoto } from '@/core/services/camera';
 import { formatDateTime } from '@/core/utils/date';
 import { AppText } from '../atoms/AppText';

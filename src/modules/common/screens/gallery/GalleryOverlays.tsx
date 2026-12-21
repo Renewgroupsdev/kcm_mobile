@@ -9,7 +9,7 @@ import {
 } from '@/components/molecules';
 import { ApprovalStepper, ChartCard, KPIGrid, MapCard } from '@/components/organisms';
 import { SearchBar, SelectField, MultiSelectField, AmountField, DateField, NumberField, TextField, PhotoField, BarcodeField } from '@/components/inputs';
-import { PhotoValue } from '@/domain/models/media';
+import { PhotoValue } from '@/domain/models/common';
 import { toast } from '@/core/ui/toastStore';
 import { formatINR } from '@/core/utils/money';
 

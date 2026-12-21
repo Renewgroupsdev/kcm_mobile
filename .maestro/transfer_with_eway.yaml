@@ -1,0 +1,24 @@
+appId: com.kcmenterprises.mobile
+name: Transfer with e-way bill
+---
+- launchApp:
+    clearState: true
+- tapOn: "Phone number"
+- inputText: "9000000004"
+- tapOn: "Password"
+- inputText: "1234"
+- hideKeyboard
+- tapOn: "Log in"
+- tapOn: "New transfer"
+- tapOn: "From store"
+- tapOn:
+    index: 0
+- tapOn: "To store"
+- tapOn:
+    index: 1
+- tapOn: "Add item"
+- tapOn:
+    index: 0
+- tapOn: "Submit"
+- assertVisible: "Pending.*"
+# Approver (9000000006) approves, then the storekeeper dispatches with an e-way bill number.

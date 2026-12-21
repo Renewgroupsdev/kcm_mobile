@@ -1,0 +1,16 @@
+appId: com.kcmenterprises.mobile
+name: MD resolves a tracking alert
+---
+- launchApp:
+    clearState: true
+- tapOn: "Phone number"
+- inputText: "9000000001"
+- tapOn: "Password"
+- inputText: "1234"
+- hideKeyboard
+- tapOn: "Log in"
+- tapOn: "Alerts"
+- tapOn:
+    index: 0
+- tapOn: "Resolve"
+- assertVisible: "Resolved.*"

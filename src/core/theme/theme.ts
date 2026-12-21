@@ -20,6 +20,9 @@ export interface Theme {
   typography: typeof typography;
   touch: typeof touch;
   statusMap: Record<string, StatusTone>;
+  /** Field mode (OPERATOR/DRIVER/STOREKEEPER): text scale and extra-large buttons. */
+  field: boolean;
+  fontScale: number;
   elevation: { card: ViewStyle; sheet: ViewStyle; fab: ViewStyle };
 }
 
@@ -35,6 +38,7 @@ export function createTheme(
   mode: ThemeMode,
   colorOverrides?: Partial<ColorTokens>,
   statusMap?: Record<string, StatusTone>,
+  field = false,
 ): Theme {
   const colors = { ...(mode === 'dark' ? darkColors : lightColors), ...colorOverrides };
   return {
@@ -45,6 +49,8 @@ export function createTheme(
     typography,
     touch,
     statusMap: { ...defaultStatusMap, ...statusMap },
+    field,
+    fontScale: field ? 1.15 : 1,
     elevation: {
       card: shadow(colors.shadow, 0.08, 6, 2, 2),
       sheet: shadow(colors.shadow, 0.16, 12, -4, 8),

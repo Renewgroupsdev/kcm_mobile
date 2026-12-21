@@ -4,6 +4,7 @@ import { ENV } from '@/config/env';
 import en from './locales/en/common.json';
 import ta from './locales/ta/common.json';
 import hi from './locales/hi/common.json';
+import { formLabelsEn } from '@/data/mock/seed/forms';
 
 export const LANGUAGES = [
   { code: 'en', label: 'English' },
@@ -17,7 +18,7 @@ export async function initI18n(): Promise<void> {
     return;
   }
   await i18n.use(initReactI18next).init({
-    resources: { en: { common: en }, ta: { common: ta }, hi: { common: hi } },
+    resources: { en: { common: { ...en, form: formLabelsEn } }, ta: { common: ta }, hi: { common: hi } },
     lng: ENV.DEFAULT_LANGUAGE,
     fallbackLng: 'en',
     defaultNS: 'common',

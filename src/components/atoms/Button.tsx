@@ -32,10 +32,11 @@ const useStyles = makeStyles(t => ({
 
 /** Theme-aware button. Sizes: md 48, lg 52, xl 60 (field screens). */
 export function Button({
-  title, onPress, variant = 'primary', size = 'lg', loading, disabled, leftIcon, fullWidth, accessibilityLabel,
+  title, onPress, variant = 'primary', size: sizeProp, loading, disabled, leftIcon, fullWidth, accessibilityLabel,
 }: ButtonProps) {
   const s = useStyles();
-  const { colors } = useTheme();
+  const { colors, field } = useTheme();
+  const size: ButtonSize = sizeProp ?? (field ? 'xl' : 'lg');
   const off = disabled || loading;
   const map = {
     primary: { bg: colors.primary, fg: colors.primaryContrast, border: colors.primary },

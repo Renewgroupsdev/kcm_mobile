@@ -1,0 +1,47 @@
+import { Role } from '@/domain/models/user';
+
+/** Every permission string in the app. Screens, buttons, fields and API routes are gated by these. */
+export const P = {
+  WORKLOG_CREATE: 'worklog.create', WORKLOG_VIEW: 'worklog.view',
+  EXPENSE_CREATE: 'expense.create', EXPENSE_VIEW: 'expense.view', PAYSLIP_VIEW: 'payslip.view', DRIVER_DOCS: 'driverdoc.view',
+  CALL_VIEW: 'call.view', CALL_LOG: 'call.log', REMINDER_VIEW: 'reminder.view',
+  FUND_VIEW: 'fund.view', FUND_STAGE1: 'fund.approve.stage1', FUND_STAGE2: 'fund.approve.stage2',
+  FUND_STAGE3: 'fund.approve.stage3', FUND_STAGE4: 'fund.approve.stage4',
+  MOVEMENT_VIEW: 'movement.view', MOVEMENT_APPROVE: 'movement.approve', MOVEMENT_ARRIVAL: 'movement.arrival',
+  GADAR_VIEW: 'gadar.view', GADAR_CREATE: 'gadar.create',
+  VEHICLE_HISTORY: 'vehicle.history.view', CUSTOMER_HISTORY: 'customer.history.view',
+  FINANCE_AMOUNTS: 'finance.amounts.view', FINANCE_VIEW: 'finance.view',
+  INV_VIEW: 'inventory.view', INV_PURCHASE_REQ: 'inventory.purchase.request', INV_GRN: 'inventory.grn',
+  INV_ISSUE: 'inventory.issue', INV_RETURN: 'inventory.return', INV_DIESEL: 'inventory.diesel', INV_REPAIR: 'inventory.repair',
+  PURCHASE_APPROVE: 'purchase.approve',
+  TRANSFER_REQUEST: 'transfer.request', TRANSFER_APPROVE: 'transfer.approve', TRANSFER_DISPATCH: 'transfer.dispatch', TRANSFER_RECEIVE: 'transfer.receive',
+  TRACKING_VIEW: 'tracking.view', ALERT_VIEW: 'alert.view', ALERT_REASON: 'alert.reason', ALERT_RESOLVE: 'alert.resolve', DIESEL_ENTRY: 'diesel.entry',
+  NOTIFICATIONS: 'notifications.view', DEV_MENU: 'dev.menu',
+} as const;
+
+export type Permission = (typeof P)[keyof typeof P];
+
+const FIELD = [P.WORKLOG_CREATE, P.WORKLOG_VIEW, P.EXPENSE_CREATE, P.EXPENSE_VIEW, P.PAYSLIP_VIEW, P.DIESEL_ENTRY, P.ALERT_REASON, P.NOTIFICATIONS];
+
+/** Role -> permission bundle. A user's permissions are the union of their roles. */
+export const ROLE_PERMISSIONS: Record<Role, string[]> = {
+  MD: [P.FUND_VIEW, P.FUND_STAGE4, P.MOVEMENT_VIEW, P.MOVEMENT_APPROVE, P.VEHICLE_HISTORY, P.CUSTOMER_HISTORY, P.FINANCE_AMOUNTS, P.FINANCE_VIEW,
+    P.TRACKING_VIEW, P.ALERT_VIEW, P.ALERT_REASON, P.ALERT_RESOLVE, P.REMINDER_VIEW, P.GADAR_VIEW, P.TRANSFER_APPROVE, P.INV_VIEW, P.NOTIFICATIONS, P.PAYSLIP_VIEW, P.EXPENSE_CREATE, P.EXPENSE_VIEW, P.DEV_MENU],
+  CHIEF_ACCOUNTANT: [P.FUND_VIEW, P.FUND_STAGE3, P.CALL_VIEW, P.REMINDER_VIEW, P.CUSTOMER_HISTORY, P.FINANCE_AMOUNTS, P.FINANCE_VIEW, P.VEHICLE_HISTORY,
+    P.NOTIFICATIONS, P.PAYSLIP_VIEW, P.EXPENSE_CREATE, P.EXPENSE_VIEW, P.DEV_MENU],
+  ACCOUNTANT: [P.CALL_VIEW, P.CALL_LOG, P.REMINDER_VIEW, P.CUSTOMER_HISTORY, P.FINANCE_AMOUNTS, P.NOTIFICATIONS, P.PAYSLIP_VIEW, P.EXPENSE_CREATE, P.EXPENSE_VIEW, P.DEV_MENU],
+  SITE_INCHARGE: [P.GADAR_VIEW, P.GADAR_CREATE, P.MOVEMENT_VIEW, P.MOVEMENT_ARRIVAL, P.VEHICLE_HISTORY, P.CUSTOMER_HISTORY, P.TRACKING_VIEW, P.ALERT_VIEW, P.ALERT_RESOLVE,
+    P.ALERT_REASON, P.INV_VIEW, P.INV_PURCHASE_REQ, P.TRANSFER_REQUEST, P.TRANSFER_RECEIVE, P.NOTIFICATIONS, P.PAYSLIP_VIEW, P.EXPENSE_CREATE, P.EXPENSE_VIEW, P.DEV_MENU],
+  STOREKEEPER: [P.INV_VIEW, P.INV_PURCHASE_REQ, P.INV_GRN, P.INV_ISSUE, P.INV_RETURN, P.INV_DIESEL, P.INV_REPAIR, P.TRANSFER_REQUEST, P.TRANSFER_DISPATCH,
+    P.TRANSFER_RECEIVE, P.NOTIFICATIONS, P.PAYSLIP_VIEW, P.EXPENSE_CREATE, P.EXPENSE_VIEW, P.DEV_MENU],
+  STORES_APPROVER: [P.FUND_VIEW, P.FUND_STAGE1, P.TRANSFER_APPROVE, P.PURCHASE_APPROVE, P.INV_VIEW, P.NOTIFICATIONS, P.PAYSLIP_VIEW, P.EXPENSE_CREATE, P.EXPENSE_VIEW, P.DEV_MENU],
+  PURCHASE_APPROVER: [P.FUND_VIEW, P.FUND_STAGE2, P.PURCHASE_APPROVE, P.INV_VIEW, P.NOTIFICATIONS, P.PAYSLIP_VIEW, P.EXPENSE_CREATE, P.EXPENSE_VIEW, P.DEV_MENU],
+  OPERATOR: [...FIELD, P.DEV_MENU],
+  DRIVER: [...FIELD, P.DRIVER_DOCS, P.DEV_MENU],
+  EMPLOYEE: [P.EXPENSE_CREATE, P.EXPENSE_VIEW, P.PAYSLIP_VIEW, P.NOTIFICATIONS, P.DEV_MENU],
+};
+
+/** Union of the permission bundles of the given roles. */
+export function permissionsForRoles(roles: Role[]): string[] {
+  return Array.from(new Set(roles.flatMap(r => ROLE_PERMISSIONS[r])));
+}

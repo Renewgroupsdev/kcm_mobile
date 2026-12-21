@@ -1,29 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { BackHandler, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProviders } from '@/app/AppProviders';
 import { bootstrap } from '@/app/bootstrap';
+import { RootNavigator } from '@/app/navigation/RootNavigator';
+import { ConnectivityBanner } from '@/components/molecules/ConnectivityBanner';
 import { ToastHost } from '@/components/molecules/Toast';
-import { ComponentGalleryScreen, HomePlaceholder } from '@/modules/common';
+import { BarcodeScannerHost } from '@/core/services/camera/BarcodeScannerScreen';
 
-/** Temporary screen switch until the central navigator arrives (Phase 4). */
-function Root() {
-  const [gallery, setGallery] = useState(false);
-  useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (gallery) {
-        setGallery(false);
-        return true;
-      }
-      return false;
-    });
-    return () => sub.remove();
-  }, [gallery]);
-  return gallery ? <ComponentGalleryScreen onBack={() => setGallery(false)} /> : <HomePlaceholder onOpenGallery={() => setGallery(true)} />;
-}
-
-/** App root: gestures > safe area > providers > screens. Renders after bootstrap (i18n ready). */
+/** App root: gestures > safe area > providers > navigator. Renders after bootstrap (i18n, mock DB, session restored). */
 export function App() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -34,7 +20,9 @@ export function App() {
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
         <AppProviders>
-          {ready ? <Root /> : null}
+          {ready ? <ConnectivityBanner /> : null}
+          {ready ? <RootNavigator /> : null}
+          <BarcodeScannerHost />
           <ToastHost />
         </AppProviders>
       </SafeAreaProvider>

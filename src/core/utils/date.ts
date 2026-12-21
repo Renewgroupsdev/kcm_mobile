@@ -1,12 +1,11 @@
 import dayjs, { Dayjs } from 'dayjs';
 import utc from 'dayjs/plugin/utc';
-import timezone from 'dayjs/plugin/timezone';
-import { ENV } from '@/config/env';
 
 dayjs.extend(utc);
-dayjs.extend(timezone);
 
-const tz = (d?: string | Date | Dayjs): Dayjs => dayjs(d).tz(ENV.TIMEZONE);
+/** India has no DST, so a fixed +05:30 offset is exact. (dayjs/plugin/timezone breaks on Hermes: Intl parsing gives Invalid Date.) */
+export const IST_OFFSET_MIN = 330;
+const tz = (d?: string | Date | Dayjs): Dayjs => dayjs(d).utcOffset(IST_OFFSET_MIN);
 
 /** Current instant as UTC ISO string. */
 export function nowISO(): string {
@@ -47,4 +46,20 @@ export function isOverdue(dueISO: string): boolean {
 /** Start of the IST day containing the instant (default now), as UTC ISO. */
 export function startOfDayIST(iso?: string): string {
   return tz(iso).startOf('day').utc().toISOString();
+}
+
+/** IST calendar date "YYYY-MM-DD" of the instant (default now). */
+export function istDate(iso?: string): string {
+  return tz(iso).format('YYYY-MM-DD');
+}
+
+/** IST date `n` days before today. */
+export function daysAgoIST(n: number): string {
+  return tz().subtract(n, 'day').format('YYYY-MM-DD');
+}
+
+/** "08:30" for a duration in ms. */
+export function formatElapsed(ms: number): string {
+  const m = Math.max(0, Math.floor(ms / 60000));
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 }
