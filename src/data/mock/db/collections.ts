@@ -1,10 +1,10 @@
 import {
-  Account, AppConfig, AppNotification, Bill, Branch, Company, Customer, DailyTrackingSummary, DashboardWidget, DieselBill,
+  Account, AppConfig, AppNotification, Attendance, StaffLeave, Bill, Branch, Company, Customer, DailyTrackingSummary, DashboardWidget, DieselBill,
   DieselIssue, EmiInstallment, Employee, Expense, ExpenseAdvance, FollowUpCall, FormSchema, FundRequest, Gadar, GadarErection,
   GatePass, GoodsReceipt, Item, LedgerEntry, Loan, LostItemRecord, MachineryMovement, NavigationItem, Payslip, ProjectSite,
   PurchaseOrder, PurchaseRequest, Receipt, RepairRecord, ServiceRecord, StockIssue, StockLot, StockReturn, StockTransfer,
   Store, TrackingAlert, TrackingReading, User, Vehicle, VehicleDocument, Vendor, WorkAssignment, WorkLog, WorkOrder,
-  WorkflowDefinition, PushDevice,
+  WorkflowDefinition, PushDevice, VehicleLift,
 } from '@/domain/models';
 
 /** Name -> entity type for every mock collection. */
@@ -17,7 +17,7 @@ export interface CollectionMap {
   purchaseRequests: PurchaseRequest; purchaseOrders: PurchaseOrder; grns: GoodsReceipt; issues: StockIssue; returns: StockReturn;
   transfers: StockTransfer; gatePasses: GatePass; repairs: RepairRecord; lostItems: LostItemRecord; dieselIssues: DieselIssue;
   readings: TrackingReading; dailySummaries: DailyTrackingSummary; alerts: TrackingAlert; dieselBills: DieselBill;
-  notifications: AppNotification; devices: PushDevice; ledger: LedgerEntry; forms: FormSchema & { id: string };
+  attendance: Attendance; leaves: StaffLeave; lifts: VehicleLift; notifications: AppNotification; devices: PushDevice; ledger: LedgerEntry; forms: FormSchema & { id: string };
   navigation: NavigationItem; widgets: DashboardWidget; workflows: WorkflowDefinition;
   config: AppConfig & { id: string }; masters: { id: string; type: string; items: { value: string; labelKey: string }[] };
 }
@@ -32,5 +32,5 @@ export const COLLECTION_NAMES: CollectionName[] = [
   'serviceRecords', 'loans', 'emis', 'workOrders', 'assignments', 'workLogs', 'gadars', 'gadarErections', 'bills', 'receipts',
   'calls', 'funds', 'movements', 'advances', 'expenses', 'payslips', 'items', 'lots', 'purchaseRequests', 'purchaseOrders', 'grns',
   'issues', 'returns', 'transfers', 'gatePasses', 'repairs', 'lostItems', 'dieselIssues', 'readings', 'dailySummaries', 'alerts',
-  'dieselBills', 'notifications', 'devices', 'ledger', 'forms', 'navigation', 'widgets', 'workflows', 'config', 'masters',
+  'dieselBills', 'attendance', 'leaves', 'lifts', 'notifications', 'devices', 'ledger', 'forms', 'navigation', 'widgets', 'workflows', 'config', 'masters',
 ];

@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import React, { MutableRefObject, useEffect, useMemo, useState } from 'react';
+import { Pressable, View } from 'react-native';
 import { Controller, Resolver, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { makeStyles } from '@/core/theme';
 import { AppText } from '../atoms/AppText';
+import { Icon } from '../atoms/Icon';
 import { Button } from '../atoms/Button';
 import { buildZodSchema } from './buildZodSchema';
 import { buildInitialValues, computeValue, flattenFields, isFieldRequired, isFieldVisible } from './logic';
@@ -21,11 +22,16 @@ export interface DynamicFormProps {
   submitting?: boolean;
   /** Hide the built-in submit button (screen provides its own). */
   hideSubmit?: boolean;
+  /** Collapsed sections holding one of these fields are forced open (e.g. the screen found the bill photo is missing). */
+  expandFields?: string[];
+  /** Filled with the submit function so a screen can put its own button anywhere (e.g. a fixed footer). */
+  submitRef?: MutableRefObject<(() => void) | null>;
 }
 
 const useStyles = makeStyles(t => ({
   section: { marginBottom: t.spacing.md },
   title: { marginBottom: t.spacing.md },
+  more: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: t.spacing.md, marginBottom: t.spacing.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   full: { width: '100%' },
   half: { width: '48%' },
@@ -45,7 +51,7 @@ function useErrorText() {
 }
 
 /** Renders a form from a JSON schema (react-hook-form + zod). */
-export function DynamicForm({ schema, onSubmit, initialValues, context, submitting, hideSubmit }: DynamicFormProps) {
+export function DynamicForm({ schema, onSubmit, initialValues, context, submitting, hideSubmit, expandFields = [], submitRef }: DynamicFormProps) {
   const s = useStyles();
   const { t } = useTranslation();
   const errText = useErrorText();
@@ -108,13 +114,26 @@ export function DynamicForm({ schema, onSubmit, initialValues, context, submitti
   };
 
   const busy = submitting || formState.isSubmitting;
+  const submitNow = handleSubmit(v => onSubmit(v));
+  if (submitRef) {
+    submitRef.current = () => { submitNow(); };
+  }
+  const [opened, setOpened] = useState<Record<number, boolean>>({});
+  /** A collapsed section opens by itself when something inside needs attention. */
+  const sectionOpen = (si: number, secFields: typeof fields): boolean =>
+    !!opened[si] || secFields.some(f => expandFields.includes(f.key) || isFieldRequired(f, values) || !!formState.errors[f.key] || (values[f.key] !== undefined && values[f.key] !== '' && values[f.key] !== null));
 
   return (
     <View>
       {schema.sections.map((sec, si) => (
         <View key={si} style={s.section}>
-          {sec.titleKey ? <AppText variant="h2" style={s.title}>{t(sec.titleKey)}</AppText> : null}
-          <View style={s.grid}>
+          {sec.collapsible ? (
+            <Pressable accessibilityRole="button" accessibilityState={{ expanded: sectionOpen(si, sec.fields) }} onPress={() => setOpened(o => ({ ...o, [si]: !sectionOpen(si, sec.fields) }))} style={s.more}>
+              <AppText variant="bodySmall" bold color="primary">{t(sec.titleKey ?? '')}</AppText>
+              <Icon name={sectionOpen(si, sec.fields) ? 'chevron-up' : 'chevron-down'} size={22} color="primary" />
+            </Pressable>
+          ) : sec.titleKey ? <AppText variant="h2" style={s.title}>{t(sec.titleKey)}</AppText> : null}
+          {sec.collapsible && !sectionOpen(si, sec.fields) ? null : <View style={s.grid}>
             {sec.fields.map(f => {
               if (!isFieldVisible(f, values, permissions)) {
                 return null;
@@ -146,12 +165,12 @@ export function DynamicForm({ schema, onSubmit, initialValues, context, submitti
                 </View>
               );
             })}
-          </View>
+          </View>}
         </View>
       ))}
       {hideSubmit ? null : (
         <View style={s.submit}>
-          <Button title={t(schema.submitLabelKey)} size="xl" loading={busy} onPress={handleSubmit(v => onSubmit(v))} fullWidth />
+          <Button title={t(schema.submitLabelKey)} size="xl" loading={busy} onPress={submitNow} fullWidth />
         </View>
       )}
     </View>

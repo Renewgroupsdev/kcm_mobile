@@ -8,7 +8,7 @@ export interface WorkOrder {
 }
 export type AssignmentStatus = 'ASSIGNED' | 'STARTED' | 'COMPLETED';
 export interface WorkAssignment {
-  id: ID; workOrderId: ID; employeeId: ID; vehicleId: ID; siteId: ID; date: ISODate;
+  id: ID; workOrderId?: ID; employeeId: ID; vehicleId: ID; siteId: ID; date: ISODate;
   allocatedStart: ISODate; allocatedEnd: ISODate; status: AssignmentStatus;
 }
 export interface WorkLog {

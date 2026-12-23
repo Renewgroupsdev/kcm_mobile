@@ -1,11 +1,11 @@
 import dayjs from 'dayjs';
 import { Paise } from '../models/common';
 
-export interface ExpenseRuleConfig { monthlyLimitPaise: Paise; mode: 'LIMIT' | 'ALLOWANCE'; noBillCategories: string[]; noBillBelowPaise: Paise; monthCloseDay: number }
+export interface ExpenseRuleConfig { monthlyLimitPaise: Paise; mode: 'LIMIT' | 'ALLOWANCE'; noBillCategories: string[]; noBillBelowPaise: Paise; billMandatory: boolean; monthCloseDay: number }
 
-/** Bill photo is required unless the category is allowed without a bill below a small amount (e.g. food < ₹200). */
-export const billRequired = (cfg: Pick<ExpenseRuleConfig, 'noBillCategories' | 'noBillBelowPaise'>, category: string, amount: Paise): boolean =>
-  !(cfg.noBillCategories.includes(category) && amount < cfg.noBillBelowPaise);
+/** Optional unless `billMandatory`; then required unless the category is allowed without a bill below a small amount (e.g. food < ₹200). */
+export const billRequired = (cfg: Pick<ExpenseRuleConfig, 'noBillCategories' | 'noBillBelowPaise' | 'billMandatory'>, category: string, amount: Paise): boolean =>
+  cfg.billMandatory && !(cfg.noBillCategories.includes(category) && amount < cfg.noBillBelowPaise);
 
 /** Dates are IST calendar days (YYYY-MM-DD). */
 export const isFutureDate = (date: string, today: string): boolean => date > today;

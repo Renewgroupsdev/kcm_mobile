@@ -3,8 +3,11 @@ import { billingRoutes } from './billing';
 import { financeRoutes } from './finance';
 import { fundRoutes, gadarRoutes, movementRoutes } from './funds';
 import { historyRoutes } from './history';
+import { frontOfficeRoutes } from './frontOffice';
 import { hrRoutes } from './hr';
 import { inventoryRoutes } from './inventory';
+import { assignmentRoutes } from './assignments';
+import { liftRoutes } from './lifts';
 import { inventoryExtraRoutes } from './inventoryExtras';
 import { inventoryOpsRoutes } from './inventoryOps';
 import { notificationRoutes } from './notifications';
@@ -17,7 +20,7 @@ import { workRoutes } from './work';
 /** Every mock endpoint. */
 export const allRoutes: Route[] = [
   ...authRoutes, ...workRoutes, ...billingRoutes, ...fundRoutes, ...movementRoutes, ...gadarRoutes, ...historyRoutes, ...financeRoutes,
-  ...hrRoutes, ...inventoryRoutes, ...inventoryOpsRoutes, ...inventoryExtraRoutes, ...transferRoutes, ...trackingRoutes, ...alertRoutes, ...notificationRoutes,
+  ...hrRoutes, ...frontOfficeRoutes, ...liftRoutes, ...assignmentRoutes, ...inventoryRoutes, ...inventoryOpsRoutes, ...inventoryExtraRoutes, ...transferRoutes, ...trackingRoutes, ...alertRoutes, ...notificationRoutes,
 ];
 
 export * from './types';

@@ -1,7 +1,7 @@
 import { api, EP, writeWithOutbox } from '@/core/api';
-import { Customer, Expense, Payslip } from '@/domain/models';
+import { Customer, Expense, ExpenseAdvance, LiftInput, Payslip, VehicleLift } from '@/domain/models';
 import {
-  AdvanceView, CustomerHistory, ExpenseBalance, TeamEmployeeExpenses, TeamExpenseRow, FinanceSummary, LedgerRow, PayslipDetail, VehicleDocView, VehicleHistory, VehicleListItem, VehiclePnLRow,
+  AdvanceGiver, AdvanceView, CustomerHistory, ExpenseBalance, TeamEmployeeExpenses, TeamExpenseRow, FinanceSummary, LedgerRow, PayslipDetail, VehicleDocView, VehicleHistory, VehicleListItem, VehiclePnLRow,
 } from '@/domain/models/views';
 import { CustomerSearchItem, FinanceDashboard, LedgerInfo, LedgerStatement, PnLNamedRow, SiteWorkLogRow, VehiclePnLDetail, VehicleSearchItem } from '@/domain/models/history';
 import { cleanQuery } from '@/data/mappers';
@@ -13,6 +13,7 @@ export class ApiHistoryRepository implements HistoryRepository {
   searchCustomers(search?: string) { return api.get<Customer[]>(EP.customers, cleanQuery({ search })); }
   customerHistory(id: string) { return api.get<CustomerHistory>(EP.customerHistory(id)); }
   vehicles(filters: VehicleFilters) { return api.get<VehicleSearchItem[]>(EP.vehicles, cleanQuery({ ...filters })); }
+  addLift(id: string, input: LiftInput) { return api.post<VehicleLift>(EP.vehicleLifts(id), input); }
   vehicleTab<T>(id: string, tab: VehicleTabName, params: TabParams = {}) { return api.get<T>(EP.vehicleHistory(id), cleanQuery({ tab, ...params })); }
   siteLogs(vehicleId: string, siteId: string) { return api.get<SiteWorkLogRow[]>(EP.siteLogs(vehicleId, siteId)); }
   customerTab<T>(id: string, tab: CustomerTabName) { return api.get<T>(EP.customerHistory(id), cleanQuery({ tab })); }
@@ -38,6 +39,8 @@ export class ApiHrRepository implements HrRepository {
   updateExpense(id: string, input: ExpenseInput) { return api.patch<Expense>(EP.expense(id), input); }
   async deleteExpense(id: string) { await api.delete(EP.expense(id)); }
   expenseBalance(month?: string) { return api.get<ExpenseBalance>(EP.expenseBalance, cleanQuery({ month })); }
+  receiveMoney(input: { amount: number; givenBy: string; date?: string }) { return api.post<ExpenseAdvance>(EP.myAdvances, input); }
+  advanceGivers() { return api.get<AdvanceGiver[]>(EP.advanceGivers); }
   myAdvances(month?: string) { return api.get<AdvanceView[]>(EP.myAdvances, cleanQuery({ month })); }
   teamExpenses(month?: string) { return api.get<TeamExpenseRow[]>(EP.teamExpenses, cleanQuery({ month })); }
   teamEmployeeExpenses(employeeId: string, month?: string) { return api.get<TeamEmployeeExpenses>(EP.teamEmployeeExpenses(employeeId), cleanQuery({ month })); }

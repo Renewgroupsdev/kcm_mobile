@@ -10,7 +10,7 @@ export function seedMasters(db: MockDatabase): void {
   workflowDefs.forEach(w => db.collection('workflows').insert(w));
   const m = (type: string, items: [string, string][]) =>
     db.collection('masters').insert({ id: type, type, items: items.map(([value, labelKey]) => ({ value, labelKey })) });
-  m('expense-categories', [['FOOD', 'master.expense.food'], ['ROOM', 'master.expense.room'], ['TRAVEL', 'master.expense.travel'], ['TOLL', 'master.expense.toll'], ['DIESEL', 'master.expense.diesel'], ['REPAIR', 'master.expense.repair'], ['SPARE_PARTS', 'master.expense.spareParts'], ['LOADING', 'master.expense.loading'], ['PHONE', 'master.expense.phone'], ['OTHER', 'master.expense.other']]);
+  m('expense-categories', [['FOOD', 'master.expense.food'], ['ROOM', 'master.expense.room'], ['TRAVEL', 'master.expense.travel'], ['TOLL', 'master.expense.toll'], ['DIESEL', 'master.expense.diesel'], ['REPAIR', 'master.expense.repair'], ['SPARE_PARTS', 'master.expense.spareParts'], ['LOADING', 'master.expense.loading'], ['PHONE', 'master.expense.phone'], ['TEA', 'master.expense.tea'], ['STATIONERY', 'master.expense.stationery'], ['COURIER', 'master.expense.courier'], ['PARKING', 'master.expense.parking'], ['CLEANING', 'master.expense.cleaning'], ['MEDICAL', 'master.expense.medical'], ['STAFF_ADVANCE', 'master.expense.staffAdvance'], ['OTHER', 'master.expense.other']]);
   m('departments', [['Stores', 'master.dept.stores'], ['Purchase', 'master.dept.purchase'], ['Accounts', 'master.dept.accounts'], ['Operations', 'master.dept.operations']]);
   m('alert-reasons', [['APPROVED_WORK', 'master.reason.approved'], ['FUEL_TRANSFER', 'master.reason.fuel'], ['REPAIR', 'master.reason.repair'], ['DEVICE_ISSUE', 'master.reason.device'], ['OTHER', 'master.reason.other']]);
 }

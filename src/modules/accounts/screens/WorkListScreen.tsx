@@ -1,10 +1,9 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/atoms';
-import { Card, EmptyState, ErrorState, ListItem, LoadingState } from '@/components/molecules';
+import { Card, EmptyState, ErrorState, ListItem, LoadingState, WeekStrip } from '@/components/molecules';
 import { ScreenContainer } from '@/components/organisms';
 import { formatTime } from '@/core/utils/date';
-import { DateStrip } from '../components/DateStrip';
 import { TodayWorkCard } from '../components/TodayWorkCard';
 import { useWorkListViewModel } from '../viewmodels/useWorkListViewModel';
 
@@ -14,7 +13,7 @@ export function WorkListScreen() {
   const vm = useWorkListViewModel();
   return (
     <ScreenContainer title={t('nav.myWork')} refreshing={vm.refreshing} onRefresh={vm.refresh}>
-      <DateStrip dates={vm.dates} selected={vm.selectedDate} onSelect={vm.selectDate} />
+      <WeekStrip selected={vm.selectedDate} onSelect={vm.selectDate} />
       {vm.loading ? <LoadingState /> : vm.error ? <ErrorState onRetry={vm.refresh} /> : vm.assignments.length === 0 ? (
         <EmptyState icon="calendar-blank" title={vm.isToday ? t('worklog.emptyToday') : t('worklog.emptyDay')} message={vm.isToday ? t('worklog.emptyHint') : undefined} />
       ) : vm.isToday ? (

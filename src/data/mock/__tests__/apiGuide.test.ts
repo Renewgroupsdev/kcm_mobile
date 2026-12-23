@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
+ 
 // Node built-ins: this test only runs under Jest, so no @types/node in the app tsconfig.
 declare const require: (m: string) => any;
 declare const __dirname: string;

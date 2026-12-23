@@ -25,6 +25,8 @@ const T = {
   scan: [SCREEN.scan, 'nav.scan', 'barcode-scan', [P.INV_ISSUE]] as TabDef,
   stock: [SCREEN.stock, 'nav.stock', 'warehouse', [P.INV_VIEW]] as TabDef,
   transfers: [SCREEN.transfers, 'nav.transfers', 'swap-horizontal', [P.TRANSFER_REQUEST], 'transfersToReceive'] as TabDef,
+  staffAttendance: [SCREEN.staffAttendance, 'nav.staffAttendance', 'account-clock', [P.ATTENDANCE_VIEW]] as TabDef,
+  staffEmployees: [SCREEN.staffEmployees, 'nav.employees', 'account-group', [P.EXPENSE_PROXY]] as TabDef,
   payslips: [SCREEN.payslips, 'nav.payslips', 'file-document-outline', [P.PAYSLIP_VIEW]] as TabDef,
 };
 
@@ -37,6 +39,7 @@ const TABS: [Role[], TabDef[]][] = [
   [['STOREKEEPER'], [HOME, T.scan, T.stock, T.transfers]],
   [['STORES_APPROVER', 'PURCHASE_APPROVER'], [HOME, T.approvals, T.stock]],
   [['EMPLOYEE'], [HOME, T.expenses, T.payslips]],
+  [['FRONT_OFFICE'], [HOME, T.staffAttendance, T.staffEmployees, T.expenses]],
 ];
 
 const MENU: [section: string, items: [...TabDef, badge?: string][]][] = [
@@ -70,9 +73,17 @@ const MENU: [section: string, items: [...TabDef, badge?: string][]][] = [
     [SCREEN.alerts, 'nav.alerts', 'bell-alert', [P.ALERT_VIEW], 'alertsOpen'],
     [SCREEN.alerts, 'nav.alerts', 'bell-alert', [P.ALERT_REASON], 'alertsOpen'],
   ]],
+  ['nav.section.frontoffice', [
+    [SCREEN.staffAttendance, 'nav.staffAttendance', 'account-clock', [P.ATTENDANCE_VIEW]],
+    [SCREEN.staffEmployees, 'nav.employees', 'account-group', [P.EXPENSE_PROXY]],
+    [SCREEN.workAssignments, 'nav.assigned', 'clipboard-text-clock', [P.WORK_ASSIGN]],
+    [SCREEN.vehicles, 'nav.vehicleWork', 'truck', [P.VEHICLE_WORK]],
+    [SCREEN.liftAdd, 'lift.add', 'crane', [P.LIFT_ADD]],
+  ]],
   ['nav.section.me', [
     [SCREEN.worklog, 'nav.myWork', 'crane', [P.WORKLOG_CREATE]],
     [SCREEN.expenses, 'nav.expenses', 'receipt-text', [P.EXPENSE_CREATE]],
+    [SCREEN.expenseAnalysis, 'spend.title', 'chart-box', [P.EXPENSE_VIEW]],
     [SCREEN.payslips, 'nav.payslips', 'file-document-outline', [P.PAYSLIP_VIEW]],
     [SCREEN.dieselEntry, 'nav.dieselEntry', 'gas-station', [P.DIESEL_ENTRY]],
     [SCREEN.siteDirections, 'directions.title', 'directions', [P.WORKLOG_CREATE]],
@@ -95,6 +106,10 @@ export function seedNavigation(db: MockDatabase): void {
   );
   nav.push(
     { id: 'quick-expense', screenId: SCREEN.expenseAdd, labelKey: 'nav.addExpense', icon: 'receipt-text-plus', placement: 'QUICK', order: 0, permissions: [P.EXPENSE_CREATE] },
+    { id: 'quick-staff-attendance', screenId: SCREEN.staffAttendance, labelKey: 'nav.staffAttendance', icon: 'account-clock', placement: 'QUICK', order: 0, permissions: [P.ATTENDANCE_MARK] },
+    { id: 'quick-lift', screenId: SCREEN.liftAdd, labelKey: 'lift.add', icon: 'crane', placement: 'QUICK', order: 2, permissions: [P.LIFT_ADD] },
+    { id: 'quick-assign', screenId: SCREEN.workAssignments, labelKey: 'nav.assign', icon: 'clipboard-plus', placement: 'QUICK', order: 3, permissions: [P.WORK_ASSIGN] },
+    { id: 'quick-staff-employees', screenId: SCREEN.staffEmployees, labelKey: 'nav.employees', icon: 'account-group', placement: 'QUICK', order: 1, permissions: [P.EXPENSE_PROXY] },
     { id: 'quick-diesel', screenId: SCREEN.dieselEntry, labelKey: 'nav.dieselEntry', icon: 'gas-station', placement: 'QUICK', order: 2, permissions: [P.DIESEL_ENTRY] },
     { id: 'quick-scan', screenId: SCREEN.scan, labelKey: 'nav.scan', icon: 'barcode-scan', placement: 'QUICK', order: 1, permissions: [P.INV_ISSUE] },
   );
@@ -106,6 +121,7 @@ export function seedNavigation(db: MockDatabase): void {
   const acc: Role[] = ['ACCOUNTANT', 'CHIEF_ACCOUNTANT'];
   const site: Role[] = ['SITE_INCHARGE'];
   const store: Role[] = ['STOREKEEPER'];
+  const front: Role[] = ['FRONT_OFFICE'];
   const ops: Role[] = ['OPERATOR', 'DRIVER'];
   const appr: Role[] = ['STORES_APPROVER', 'PURCHASE_APPROVER', 'CHIEF_ACCOUNTANT'];
   db.collection('widgets').insertMany([
@@ -134,14 +150,17 @@ export function seedNavigation(db: MockDatabase): void {
     w(4, store, 'KPI', 'returnablesOverdue', 'returnables.overdue', 'half', [P.INV_VIEW]),
 
     w(0, ops, 'TODAY_WORK', 'todayWork', 'worklog.today', 'full', [P.WORKLOG_CREATE]),
-    w(1, ops, 'KPI', 'expenseBalance', 'expense.balance', 'full', [P.EXPENSE_VIEW], { sensitive: false }),
+    w(1, ops, 'REPORT', 'myReport', 'report.month', 'full', [P.EXPENSE_VIEW]),
     w(2, ops, 'ALERT_STRIP', 'myVehicleAlerts', 'tracking.alerts.mine', 'full', [P.ALERT_REASON]),
     w(3, ops, 'SHORTCUTS', 'shortcuts', 'static', 'full', [], { items: [{ screenId: SCREEN.siteDirections, icon: 'directions', labelKey: 'dash.siteDirections' }, { screenId: SCREEN.dieselEntry, icon: 'gas-station', labelKey: 'nav.dieselEntry' }] }),
 
     w(0, ['STORES_APPROVER', 'PURCHASE_APPROVER'], 'LIST', 'approvalsPending', 'approvals.pending', 'full', [P.FUND_VIEW]),
     w(1, appr, 'LIST', 'recentUpdates', 'notifications.recent', 'full', [P.NOTIFICATIONS]),
 
-    w(0, ['EMPLOYEE'], 'KPI', 'expenseBalance', 'expense.balance', 'full', [P.EXPENSE_VIEW]),
+    w(0, ['EMPLOYEE'], 'REPORT', 'myReport', 'report.month', 'full', [P.EXPENSE_VIEW]),
     w(1, ['EMPLOYEE'], 'LIST', 'lastPayslip', 'payslip.last', 'full', [P.PAYSLIP_VIEW]),
+
+    w(0, front, 'OVERVIEW', 'frontOverview', 'frontoffice.overview', 'full', [P.ATTENDANCE_VIEW]),
+    w(1, front, 'VEHICLE_WORK', 'vehicleWork', 'frontoffice.work', 'full', [P.VEHICLE_WORK]),
   ]);
 }

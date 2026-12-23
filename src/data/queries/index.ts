@@ -7,3 +7,4 @@ export * from './useFundQueries';
 export * from './useHistoryFinanceHrQueries';
 export * from './useInventoryQueries';
 export * from './useTransferTrackingQueries';
+export * from './useFrontOfficeQueries';

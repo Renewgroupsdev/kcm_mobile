@@ -22,6 +22,7 @@ export const NOTIFICATION_CONFIG: Record<string, NotificationRoute> = {
   TAX_WINDOW_OPEN: { screenId: SCREEN.reminders, icon: 'file-document-alert', priority: 'normal', channel: 'reminders' },
   OVERTIME_RECORDED: { screenId: SCREEN.worklog, icon: 'clock-plus-outline', priority: 'low', channel: 'general' },
   WORK_ASSIGNED: { screenId: SCREEN.worklog, icon: 'crane', priority: 'normal', channel: 'general' },
+  EXPENSE_ENTERED: { screenId: SCREEN.expenses, icon: 'receipt-text-check', priority: 'normal', channel: 'general' },
   PR_PENDING: { screenId: SCREEN.prDetail, icon: 'cart-check', priority: 'normal', channel: 'approvals' },
   PR_DECIDED: { screenId: SCREEN.prDetail, icon: 'cart-outline', priority: 'low', channel: 'general' },
   TRANSFER_PENDING: { screenId: SCREEN.transferDetail, icon: 'swap-horizontal', priority: 'normal', channel: 'approvals' },

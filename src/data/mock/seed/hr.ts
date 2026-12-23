@@ -9,6 +9,7 @@ const cats = ['DIESEL', 'FOOD', 'REPAIR', 'TRAVEL', 'OTHER'];
 export function seedHr(db: MockDatabase): void {
   const who = [ID.uOperator, ID.uDriver, ID.uEmployee, ID.uSite];
   const adv: ExpenseAdvance[] = who.map((u, i) => ({ id: `adv-${i + 1}`, employeeId: `emp-${u}`, amount: rs(20_000 + i * 5000), date: at('10:00', -12), givenBy: ID.uAcc }));
+  adv.push({ id: 'adv-front', employeeId: `emp-${ID.uFront}`, amount: rs(50_000), date: at('10:00', -12), givenBy: ID.uMD, remark: 'Opening cash' });
   db.collection('advances').insertMany(adv);
 
   const exp: Expense[] = Array.from({ length: 20 }, (_, i) => ({

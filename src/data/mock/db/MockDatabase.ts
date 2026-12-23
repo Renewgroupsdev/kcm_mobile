@@ -5,7 +5,7 @@ import { Collection } from './Collection';
 import { CollectionMap, CollectionName, COLLECTION_NAMES, IMMUTABLE } from './collections';
 
 /** Bump when seed data or collection shapes change. A new version re-seeds. */
-export const SCHEMA_VERSION = 7; // 4: A5 expense status + config
+export const SCHEMA_VERSION = 24; // 4: A5 expense status + config
 const NS = 'kcm.mockdb.v1.';
 const META_KEY = `${NS}__meta`;
 const WRITE_DEBOUNCE_MS = 500;

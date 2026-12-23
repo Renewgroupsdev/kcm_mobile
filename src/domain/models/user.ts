@@ -2,10 +2,10 @@ import { ID } from './common';
 
 export const ROLES = [
   'MD', 'CHIEF_ACCOUNTANT', 'ACCOUNTANT', 'SITE_INCHARGE', 'STOREKEEPER',
-  'STORES_APPROVER', 'PURCHASE_APPROVER', 'OPERATOR', 'DRIVER', 'EMPLOYEE',
+  'STORES_APPROVER', 'PURCHASE_APPROVER', 'OPERATOR', 'DRIVER', 'EMPLOYEE', 'FRONT_OFFICE',
 ] as const;
 export type Role = (typeof ROLES)[number];
-export type Language = 'en' | 'ta' | 'hi';
+export type Language = 'en' | 'ta' | 'hi' | 'bn';
 export type ScopeList = '*' | ID[];
 
 export interface UserScope { siteIds: ScopeList; storeIds: ScopeList; vehicleIds: ScopeList }

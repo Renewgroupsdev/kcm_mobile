@@ -7,13 +7,16 @@ import { ChartCard } from '@/components/organisms';
 import { navigateTo, SCREEN } from '@/core/navigation';
 import { makeStyles } from '@/core/theme';
 import { DashboardWidget } from '@/domain/models';
+import { OverviewWidget } from './OverviewWidget';
+import { VehicleWorkCard } from './VehicleWorkCard';
+import { ReportWidget } from './ReportWidget';
 import { KpiItem, WidgetData } from '../viewmodels/widgetData';
 import { useWidgetViewModel, WidgetVM } from '../viewmodels/useWidgetViewModel';
 
 const useStyles = makeStyles(t => ({
   title: { marginBottom: t.spacing.sm },
   kpiRow: { flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.md },
-  kpi: { minWidth: 96, flexGrow: 1 },
+  kpi: { minWidth: 96, flexGrow: 1, backgroundColor: t.colors.surfaceAlt, borderRadius: 18, padding: t.spacing.md },
   strip: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.md },
   stripBody: { flex: 1 },
   shortcuts: { flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.sm },
@@ -41,6 +44,12 @@ function WidgetBody({ w, vm, data }: { w: DashboardWidget; vm: WidgetVM; data: W
   switch (data.kind) {
     case 'kpi':
       return <View style={s.kpiRow}>{data.items.map(i => <Kpi key={i.key} item={i} masked={vm.masked} />)}</View>;
+    case 'report':
+      return <ReportWidget data={data} />;
+    case 'vehicleWork':
+      return <VehicleWorkCard data={data.summary} />;
+    case 'overview':
+      return <OverviewWidget data={data} />;
     case 'list':
       return data.rows.length === 0 ? (
         <AppText color="textSecondary">{t(data.emptyKey ?? 'state.emptyMessage')}</AppText>
@@ -102,8 +111,8 @@ export function WidgetCard({ widget }: { widget: DashboardWidget }) {
   const s = useStyles();
   const { t } = useTranslation();
   const vm = useWidgetViewModel(widget);
-  const showTitle = widget.type !== 'CHART';
-  if (widget.type === 'CHART' && vm.data) {
+  const showTitle = widget.type !== 'CHART' && widget.type !== 'REPORT' && widget.type !== 'OVERVIEW' && widget.type !== 'VEHICLE_WORK';
+  if ((widget.type === 'CHART' || widget.type === 'OVERVIEW' || widget.type === 'VEHICLE_WORK') && vm.data) {
     return <WidgetBody w={widget} vm={vm} data={vm.data} />;
   }
   return (

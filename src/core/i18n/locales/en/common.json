@@ -27,7 +27,8 @@
     "showDialog": "Show dialog",
     "showSheet": "Show bottom sheet",
     "viewPhoto": "View photo",
-    "open": "Open"
+    "open": "Open",
+    "next": "Next"
   },
   "state": {
     "loading": "Loading…",
@@ -56,7 +57,8 @@
     "pattern": "Invalid format",
     "number": "Enter a valid number",
     "remarkRequired": "Remark is required for category Other",
-    "photoRequired": "Photo required"
+    "photoRequired": "Photo required",
+    "otherRequired": "Type what this expense is for (at least 3 letters)"
   },
   "gallery": {
     "title": "Component gallery",
@@ -205,7 +207,12 @@
     "serialCount": "Enter exactly {{expected}} serial numbers",
     "duplicateSerial": "Serial {{serial}} already exists",
     "returnMoreThanHeld": "Only {{held}} is held",
-    "noOperator": "No operator assigned to this vehicle"
+    "noOperator": "No operator assigned to this vehicle",
+    "onLeave": "This person is on long leave. Rejoin first.",
+    "alreadyOnLeave": "Already on long leave",
+    "notOnLeave": "Not on long leave",
+    "invalidPhone": "Enter a 10-digit mobile number",
+    "phoneExists": "This mobile number is already registered"
   },
   "master": {
     "dept": {
@@ -225,7 +232,14 @@
       "diesel": "Diesel",
       "spareParts": "Spare parts",
       "loading": "Loading / unloading",
-      "phone": "Phone"
+      "phone": "Phone",
+      "tea": "Tea & snacks",
+      "stationery": "Stationery",
+      "courier": "Courier",
+      "parking": "Parking",
+      "cleaning": "Cleaning",
+      "medical": "Medical",
+      "staffAdvance": "Staff advance"
     },
     "reason": {
       "approved": "Approved work",
@@ -269,7 +283,17 @@
     "work": {
       "assigned": "New work assigned",
       "overtime": "{{hours}} h overtime on {{vehicle}}"
-    }
+    },
+    "attendance": {
+      "present": "{{name}}: marked present today",
+      "absent": "{{name}}: marked absent today",
+      "leave": "{{name}}: long leave started",
+      "rejoin": "{{name}}: rejoined"
+    },
+    "expense": {
+      "entered": "{{name}} entered an expense for you"
+    },
+    "workAssigned": "New work: {{vehicle}} at {{site}}"
   },
   "workflow": {
     "fund": {
@@ -340,10 +364,17 @@
       "tracking": "Tracking",
       "me": "My work & pay",
       "app": "App",
-      "more": "More"
+      "more": "More",
+      "frontoffice": "Front Office"
     },
     "dieselEntry": "Diesel entry",
-    "inventoryApprovals": "Inventory approvals"
+    "inventoryApprovals": "Inventory approvals",
+    "staffAttendance": "Staff Attendance",
+    "staffExpense": "Staff Expenses",
+    "employees": "Employees",
+    "vehicleWork": "Vehicle Work History",
+    "assign": "Assign work",
+    "assigned": "Planned work"
   },
   "role": {
     "MD": "Managing Director",
@@ -355,7 +386,8 @@
     "PURCHASE_APPROVER": "Purchase Approver",
     "OPERATOR": "Operator",
     "DRIVER": "Driver",
-    "EMPLOYEE": "Employee"
+    "EMPLOYEE": "Employee",
+    "FRONT_OFFICE": "Front Office"
   },
   "profile": {
     "title": "Profile",
@@ -405,7 +437,6 @@
     "endWork": "END WORK",
     "startWork": "START WORK",
     "noWorkToday": "No work assigned today",
-    "working": "Working",
     "idle": "Idle",
     "noSignal": "No signal",
     "siteDirections": "Site directions",
@@ -421,7 +452,40 @@
     "shortcuts": "Shortcuts",
     "recentUpdates": "Recent updates",
     "lastPayslip": "Last payslip",
-    "logoutConfirm": "Do you want to log out of KCM?"
+    "logoutConfirm": "Do you want to log out of KCM?",
+    "attendanceToday": "Attendance today",
+    "expenseOverview": "Expenses this month",
+    "mine": "My expenses",
+    "forStaff": "For staff",
+    "myReport": "My report",
+    "daysWorked": "Days worked",
+    "hoursWorked": "Hours",
+    "overtime": "Overtime (h)",
+    "overall": "Overall: {{days}} days · {{hours}} hours",
+    "monthSpent": "Spent this month / limit",
+    "staffExpenses": "Expenses entered",
+    "today": "Today",
+    "thisMonth": "This month",
+    "entriesCount": "{{count}} entries",
+    "awaitingVerify": "{{count}} awaiting verification",
+    "history": "History",
+    "inHand": "In hand",
+    "monthSpentShort": "Spent (month)",
+    "todaySpent": "Spent today",
+    "expenses": "Expenses",
+    "thisWeek": "This week",
+    "inHandShort": "In hand",
+    "spentShort": "Spent",
+    "paidStaffShort": "Paid to staff",
+    "vehicleWork": "Vehicle work",
+    "vehiclesWorking": "{{working}} of {{total}} vehicles working",
+    "liftToday": "Lifted today",
+    "liftWeek": "This week",
+    "plannedToday": "Planned",
+    "nobodyWorking": "No vehicle is working now",
+    "viewAllWorking": "+{{count}} more working · View all",
+    "jobsCount_one": "{{count}} job",
+    "jobsCount_other": "{{count}} jobs"
   },
   "worklog": {
     "today": "Today",
@@ -755,7 +819,8 @@
       "service": "Service & Docs",
       "expenses": "Expenses",
       "tracking": "Tracking",
-      "finance": "Finance"
+      "finance": "Finance",
+      "lifts": "Lift record"
     },
     "present": "Present assignment",
     "site": "Site",
@@ -818,7 +883,26 @@
     "expenseRows": "Expenses",
     "last6": "Last 6 months profit (₹)",
     "callOperator": "Call operator",
-    "sharePdf": "Share as PDF"
+    "sharePdf": "Share as PDF",
+    "filters": "Filters",
+    "clearFilters": "Clear all",
+    "showCount": "Show {{count}} vehicles",
+    "filterType": "Type",
+    "filterSite": "Site",
+    "filterCustomer": "Customer",
+    "engineOn": "Engine on",
+    "engineOff": "Engine off",
+    "noOperator": "No operator",
+    "count": "{{count}} vehicles",
+    "workingAt": "Working at",
+    "workThisPeriod": "Work this period",
+    "workedOf": "{{worked}} of {{total}} days",
+    "daysShort": "{{count}} days",
+    "otShort": "OT {{count}} h",
+    "hoursOf": "{{actual}} h of {{alloc}} h",
+    "billed": "Billed",
+    "pendingAmt": "Pending",
+    "nextServiceIn": "in {{count}} h"
   },
   "cust": {
     "searchHint": "Name, GSTIN, phone or site",
@@ -956,7 +1040,29 @@
       "SUBMITTED": "Submitted",
       "VERIFIED": "Verified",
       "REJECTED": "Rejected"
-    }
+    },
+    "addForStaff": "Add expense for staff",
+    "savedFor": "Expense saved for {{name}}",
+    "pickStaff": "Choose a staff member",
+    "staff": "Staff member",
+    "mine": "Mine",
+    "inHand": "In hand",
+    "receivedMoney": "Received money",
+    "receiveTitle": "Money received",
+    "receiveFrom": "Received from",
+    "receiveAmount": "Amount",
+    "receiveSave": "Add to my hand",
+    "receiveSaved": "Money added to your hand",
+    "pickGiver": "Select who gave the money",
+    "paidStaff": "Paid to staff",
+    "forWhom": "Expense for",
+    "myself": "Myself",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "tabMine": "My expenses",
+    "tabStaff": "For staff",
+    "paidStaffMonth": "Paid to staff this month",
+    "staffSummary": "{{entries}} entries · {{people}} people"
   },
   "payslip": {
     "title": "Payslip",
@@ -1390,5 +1496,141 @@
     "signedInAs": "Signed in as",
     "account": "Account",
     "logoutConfirm": "Do you want to log out of KCM?"
+  },
+  "attendance": {
+    "search": "Search name or phone",
+    "empty": "No staff found",
+    "noDays": "No attendance this month",
+    "day": {
+      "PRESENT": "Present",
+      "ABSENT": "Absent",
+      "LEAVE": "On leave",
+      "NOT_MARKED": "Not marked"
+    },
+    "present": "Present",
+    "absent": "Absent",
+    "pending": "Pending",
+    "more": "More",
+    "onLeave": "On leave",
+    "onLeaveNow": "Currently on long leave",
+    "noOneOnLeave": "No one is on long leave",
+    "since": "Since {{date}} · {{days}} day(s)",
+    "longLeave": "Long leave",
+    "leaveInfo": "This person will be hidden from the daily list until you mark Rejoin.",
+    "leaveReason": "Reason (optional)",
+    "startLeave": "Start long leave",
+    "leaveStarted": "{{name}} is on long leave",
+    "rejoin": "Rejoin",
+    "rejoinTitle": "Rejoin {{name}}?",
+    "rejoinMsg": "They will appear in today's list again.",
+    "rejoined": "{{name}} is back in the list",
+    "history": "Attendance History",
+    "weekly": "Weekly",
+    "monthly": "Monthly",
+    "noRecord": "No attendance marked for this day",
+    "markedLine": "Marked at {{time}} by {{name}}",
+    "saveCount": "Save ({{count}})",
+    "saved": "{{count}} saved",
+    "staffCount": "Staff ({{count}})",
+    "selectAll": "Select All",
+    "report": "Attendance report",
+    "notMarked": "Not marked"
+  },
+  "employee": {
+    "add": "Add employee",
+    "name": "Name",
+    "phone": "Mobile number",
+    "role": "Role",
+    "designation": "Designation (optional)",
+    "save": "Save employee",
+    "added": "{{name}} added"
+  },
+  "spend": {
+    "title": "Spend analysis",
+    "day": "Day",
+    "week": "Week",
+    "month": "Month",
+    "myself": "Myself",
+    "staff": "Staff",
+    "all": "All",
+    "total": "Total spent",
+    "entries": "Entries",
+    "dailyAvg": "Daily average",
+    "highest": "Highest",
+    "trend": "Spending trend",
+    "byCategory": "By category",
+    "byPerson": "By person",
+    "allEntries": "All entries ({{count}})",
+    "noData": "No spending in this period",
+    "share": "{{count}} entries · {{pct}}%",
+    "thisWeek": "This week",
+    "thisMonth": "This month",
+    "entriesCount": "{{count}} entries",
+    "forWhom": "Show spending of",
+    "myselfSub": "Only my own expenses",
+    "staffSub": "What I entered for staff",
+    "allSub": "Mine and staff together",
+    "jumpToday": "Back to today",
+    "moreThan": "more than {{prev}}",
+    "lessThan": "less than {{prev}}",
+    "prevDay": "the day before",
+    "prevWeek": "last week",
+    "prevMonth": "last month",
+    "entriesOf": "{{name}} ({{count}})",
+    "clear": "Show all"
+  },
+  "lift": {
+    "add": "Add crane work",
+    "hint": "Record the work a crane did: what it lifted and how many tons. Site and operator are filled in from the vehicle.",
+    "saved": "{{tons}} t recorded",
+    "totalTons": "Total lifted",
+    "tonUnit": "tons",
+    "days": "Work days",
+    "liftsCount": "Lifts",
+    "avgPerDay": "Avg tons / day",
+    "none": "No lift records in this period",
+    "liftsOf": "{{count}} lifts",
+    "addShort": "Add work"
+  },
+  "assign": {
+    "title": "Assign work",
+    "subtitle": "Who goes where, with which vehicle",
+    "customer": "Customer",
+    "site": "Work place",
+    "vehicle": "Vehicle",
+    "person": "Operator / Driver",
+    "choose": "Choose",
+    "pickCustomerFirst": "Choose customer first",
+    "when": "When",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "time": {
+      "FULL": "Full day",
+      "MORNING": "Morning",
+      "AFTERNOON": "Afternoon"
+    },
+    "summary": "Ready to assign",
+    "submit": "Assign work",
+    "saved": "{{vehicle}} assigned to {{person}}",
+    "busy": "Busy",
+    "inRepair": "In repair",
+    "jobsCount": "{{count}} job(s)",
+    "list": "Planned work",
+    "listEmpty": "No work planned for this day",
+    "cancel": "Cancel work",
+    "cancelMsg": "Take back this job? The person will no longer see it.",
+    "cancelled": "Work cancelled",
+    "keep": "Keep",
+    "started": "Started",
+    "done": "Done",
+    "planned": "Planned",
+    "yesterday": "Yesterday",
+    "cancelShort": "Cancel",
+    "edit": "Edit work",
+    "update": "Save changes",
+    "updated": "Work updated",
+    "editShort": "Edit",
+    "count_one": "{{count}} job",
+    "count_other": "{{count}} jobs"
   }
 }

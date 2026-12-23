@@ -1,79 +1,56 @@
 import React from 'react';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { AmountText, AppText, Badge, Button, Icon } from '@/components/atoms';
-import { Card, ConfirmDialog, EmptyState, ErrorState, LoadingState, SectionHeader, TabBarTop } from '@/components/molecules';
+import { IconButton } from '@/components/atoms';
+import { navigateTo, SCREEN } from '@/core/navigation';
+import { ConfirmDialog, EmptyState, ErrorState, LoadingState, TabBarTop } from '@/components/molecules';
 import { ScreenContainer } from '@/components/organisms';
 import { makeStyles } from '@/core/theme';
-import { formatDate } from '@/core/utils/date';
-import { BalanceCard, MonthSwitch } from '../components/ExpenseParts';
-import { canEditExpense, ExpenseSegment, useExpenseListViewModel } from '../viewmodels/useExpenseViewModels';
-
-const ICON: Record<string, string> = { FOOD: 'food', ROOM: 'bed', TRAVEL: 'bus', TOLL: 'boom-gate', DIESEL: 'gas-station', REPAIR: 'wrench', SPARE_PARTS: 'cog', LOADING: 'forklift', PHONE: 'cellphone', OTHER: 'dots-horizontal' };
-const TONE = { SUBMITTED: 'info', VERIFIED: 'success', REJECTED: 'danger' } as const;
+import { ExpenseFabs } from '../components/ExpenseFabs';
+import { ExpenseHero, ReceiveMoneySheet } from '../components/ExpenseHero';
+import { DayCard, MonthPill, ReceivedCard, StaffSummary } from '../components/ExpenseRows';
+import { useReceiveMoneyViewModel } from '../viewmodels/useReceiveMoneyViewModel';
+import { canEditExpense, useExpenseListViewModel } from '../viewmodels/useExpenseViewModels';
 
 const useStyles = makeStyles(t => ({
-  gap: { gap: t.spacing.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm },
-  grow: { flex: 1 },
-  thumb: { width: 40, height: 40, borderRadius: 6 },
-  actions: { flexDirection: 'row', gap: t.spacing.sm, marginTop: t.spacing.xs },
+  gap: { gap: t.spacing.md },
+  root: { flex: 1 },
+  space: { height: 130 },
 }));
 
-/** accounts.expense.list - "Expenses": balance card, month, spent entries by day | received advances. */
-export function ExpenseListScreen() {
+/** accounts.expense.list - tabs (spent | received | for staff), summary card, month, entries by day. */
+export function ExpenseListScreen({ route }: { route?: { params?: { staff?: boolean; employeeId?: string } } }) {
   const s = useStyles();
   const { t } = useTranslation();
-  const vm = useExpenseListViewModel();
+  const vm = useExpenseListViewModel(route?.params);
+  const rcv = useReceiveMoneyViewModel();
+  const categoryName = (cat: string) => t(`master.expense.${cat.toLowerCase().replace(/_(\w)/g, (_m, ch: string) => ch.toUpperCase())}`, { defaultValue: cat });
+  const tabs = [
+    { key: 'spent', label: t(vm.canStaff ? 'expense.tabMine' : 'expense.spent') },
+    { key: 'received', label: t('expense.received') },
+    ...(vm.canStaff ? [{ key: 'staff', label: t('expense.tabStaff') }] : []),
+  ];
+  const all = vm.groups.flatMap(g => g.items).filter(e => e.status !== 'REJECTED');
+  const showEntries = vm.proxy || vm.segment === 'spent';
   return (
-    <ScreenContainer title={t('nav.expenses')} refreshing={vm.refreshing} onRefresh={vm.refetch} footer={<Button title={t('nav.addExpense')} leftIcon="plus" onPress={vm.add} fullWidth />}>
+    <View style={s.root}>
+    <ScreenContainer title={t('nav.expenses')} refreshing={vm.refreshing} onRefresh={vm.refetch} headerRight={<IconButton icon="chart-box-outline" accessibilityLabel={t('spend.title')} color="primaryContrast" onPress={() => navigateTo(SCREEN.expenseAnalysis)} />}>
       <View style={s.gap}>
-        {vm.balance ? <BalanceCard b={vm.balance} usage={vm.usage} tone={vm.tone} /> : null}
-        <MonthSwitch month={vm.month} prev={vm.prev} next={vm.next} isCurrent={vm.isCurrent} />
-        <TabBarTop tabs={[{ key: 'spent', label: t('expense.spent') }, { key: 'received', label: t('expense.received') }]} activeKey={vm.segment} onChange={k => vm.setSegment(k as ExpenseSegment)} />
-        {vm.loading ? <LoadingState /> : vm.error ? <ErrorState onRetry={vm.refetch} /> : vm.segment === 'spent' ? (
+        <TabBarTop tabs={tabs} activeKey={vm.tab} onChange={vm.setTab} />
+        {vm.proxy ? <StaffSummary total={all.reduce((x, e) => x + e.amount, 0)} entries={all.length} people={new Set(all.map(e => e.employeeId)).size} />
+          : vm.balance ? <ExpenseHero b={vm.balance} usage={vm.usage} tone={vm.tone} showStaff={vm.canStaff} showLimit={!vm.canStaff} /> : null}
+        <MonthPill month={vm.month} prev={vm.prev} next={vm.next} isCurrent={vm.isCurrent} />
+        {vm.loading ? <LoadingState /> : vm.error ? <ErrorState onRetry={vm.refetch} /> : showEntries ? (
           vm.groups.length === 0 ? <EmptyState icon="receipt-text-outline" title={t('expense.none')} /> : vm.groups.map(g => (
-            <View key={g.date} style={s.gap}>
-              <SectionHeader title={`${formatDate(g.date)} · ₹${g.total / 100}`} />
-              {g.items.map(e => (
-                <Card key={e.id}>
-                  <View style={s.row}>
-                    <Icon name={(ICON[e.category] ?? 'receipt-text') as never} size={24} />
-                    <View style={s.grow}>
-                      <AppText variant="h3">{t(`master.expense.${e.category.toLowerCase().replace(/_(\w)/g, (_m, c: string) => c.toUpperCase())}`, { defaultValue: e.category })}</AppText>
-                      {e.vehicleId || e.siteId ? <AppText variant="caption" color="textSecondary">{[e.vehicleId, e.siteId].filter(Boolean).join(' · ')}</AppText> : null}
-                      {e.remark ? <AppText variant="caption" color="textSecondary" numberOfLines={1}>{e.remark}</AppText> : null}
-                    </View>
-                    {e.billPhoto ? <Image source={{ uri: e.billPhoto.uri }} style={s.thumb} /> : null}
-                    <View>
-                      <AmountText paise={e.amount} bold />
-                      <Badge label={e.id.startsWith('tmp-') ? t('expense.pending') : t(`expense.status.${e.status}`)} tone={e.id.startsWith('tmp-') ? 'warning' : TONE[e.status]} />
-                    </View>
-                  </View>
-                  {e.status === 'REJECTED' && e.rejectReason ? <AppText variant="caption" color="danger">{e.rejectReason}</AppText> : null}
-                  {canEditExpense(e) ? (
-                    <View style={s.actions}>
-                      <Button title={t('expense.edit')} size="md" variant="secondary" onPress={() => vm.edit(e.id)} />
-                      <Button title={t('expense.delete')} size="md" variant="secondary" onPress={() => vm.askDelete(e)} />
-                    </View>
-                  ) : null}
-                </Card>
-              ))}
-            </View>
+            <DayCard key={g.date} date={g.date} total={g.total} items={g.items} staffView={vm.proxy} onEdit={vm.edit} onDelete={vm.askDelete} canEdit={canEditExpense} categoryName={categoryName} />
           ))
-        ) : vm.advances.length === 0 ? <EmptyState icon="cash-plus" title={t('expense.noAdvances')} /> : vm.advances.map(a => (
-          <Card key={a.id}>
-            <View style={s.row}>
-              <View style={s.grow}>
-                <AppText variant="h3">{formatDate(a.date)}</AppText>
-                <AppText variant="caption" color="textSecondary">{t('expense.givenBy', { name: a.givenByName })}</AppText>
-              </View>
-              <AmountText paise={a.amount} bold color="success" />
-            </View>
-          </Card>
-        ))}
+        ) : vm.advances.length === 0 ? <EmptyState icon="cash-plus" title={t('expense.noAdvances')} /> : <ReceivedCard rows={vm.advances} />}
+        <View style={s.space} />
       </View>
+      <ReceiveMoneySheet visible={rcv.open} onClose={rcv.close} amount={rcv.amount} onAmount={rcv.setAmount} givenBy={rcv.givenBy} onGiver={rcv.setGivenBy} options={rcv.options} error={rcv.error} saving={rcv.saving} onSubmit={rcv.submit} />
       <ConfirmDialog visible={!!vm.toDelete} title={t('expense.deleteTitle')} message={t('expense.deleteMsg')} confirmLabel={t('expense.delete')} onConfirm={vm.confirmDelete} onCancel={vm.cancelDelete} loading={vm.deleting} destructive />
     </ScreenContainer>
+    <ExpenseFabs addLabel={t(vm.proxy ? 'expense.addForStaff' : 'nav.addExpense')} onAdd={vm.add} extraLabel={rcv.can && !vm.proxy ? t('expense.receivedMoney') : undefined} onExtra={rcv.show} />
+    </View>
   );
 }

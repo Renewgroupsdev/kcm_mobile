@@ -4,7 +4,7 @@ import { Role } from './user';
 export interface AppConfig {
   overtime: { divisorDays: number; divisorHours: number };
   eway: { minLimitPaise: Paise; machinerySpecialLimitPaise: Paise };
-  expense: { monthlyLimitPaise: Paise; mode: 'LIMIT' | 'ALLOWANCE'; /** Categories whose bill photo is optional below `noBillBelowPaise`. */ noBillCategories: string[]; noBillBelowPaise: Paise };
+  expense: { monthlyLimitPaise: Paise; mode: 'LIMIT' | 'ALLOWANCE'; /** Categories whose bill photo is optional below `noBillBelowPaise`. */ noBillCategories: string[]; noBillBelowPaise: Paise; /** false = the bill photo is optional for every expense. */ billMandatory: boolean };
   taxReminder: { periodDays: number; fromDay: number; toDay: number };
   renewalLeadDays: number; emiLeadDays: number; gatePassValidityHours: number; monthCloseDay: number;
   fuel: { dropAlertLitres: number; lowFuelPercent: number; billToleranceLitres: number };
@@ -14,6 +14,8 @@ export interface AppConfig {
   /** Who gets an alert notification, per alert type (DEFAULT = any other type). MD + the site in-charge of the alert's site. */
   alertRecipients: Partial<Record<string, Role[]>>;
   fundWorkflow: { stage: number; role: Role }[];
+  /** Front Office: which roles it marks attendance / enters expenses for. */
+  frontOffice: { staffRoles: Role[]; /** Roles that can be assigned to a vehicle job. */ assignRoles: Role[] };
   /** Work-log photo proof must be live: gallery upload not allowed unless this is true. */
   worklog: { allowGallery: boolean };
   inventory: { lowStockQty: number; idleDays: number; grnChecklist: string[] };
@@ -27,7 +29,7 @@ export interface NavigationItem {
   id: string; screenId: string; labelKey: string; icon: string; placement: 'TAB' | 'MENU' | 'QUICK'; order: number; permissions: string[];
   roles?: Role[]; sectionKey?: string; badgeSource?: string;
 }
-export type WidgetType = 'KPI' | 'LIST' | 'CHART' | 'SHORTCUTS' | 'ALERT_STRIP' | 'TODAY_WORK';
+export type WidgetType = 'KPI' | 'LIST' | 'CHART' | 'SHORTCUTS' | 'ALERT_STRIP' | 'TODAY_WORK' | 'REPORT' | 'OVERVIEW' | 'VEHICLE_WORK';
 /** Dashboard widget. dataSource is resolved by the app's widget data registry. */
 export interface DashboardWidget {
   id: string; type: WidgetType; titleKey: string; dataSource: string; size: 'full' | 'half'; order: number; permissions: string[]; roles?: Role[];

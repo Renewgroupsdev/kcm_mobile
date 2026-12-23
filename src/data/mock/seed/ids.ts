@@ -7,7 +7,7 @@ export const ID = {
   craneA: 'veh-crane-a', craneD: 'veh-crane-d', truckB: 'veh-truck-b', truckE: 'veh-truck-e', jcbC: 'veh-jcb-c', jcbF: 'veh-jcb-f',
   poclainG: 'veh-poclain-g', poclainH: 'veh-poclain-h', truckX1: 'veh-truck-x1', truckX2: 'veh-truck-x2', repairV: 'veh-repair', soldV: 'veh-sold',
   uMD: 'u-md', uChief: 'u-chief', uAcc: 'u-acc', uSite: 'u-site', uStore: 'u-store', uStores: 'u-stores', uPurchase: 'u-purchase',
-  uOperator: 'u-operator', uDriver: 'u-driver', uEmployee: 'u-employee',
+  uOperator: 'u-operator', uDriver: 'u-driver', uEmployee: 'u-employee', uFront: 'u-front',
 } as const;
 
 /** Map centres of the main store and the three project sites. */

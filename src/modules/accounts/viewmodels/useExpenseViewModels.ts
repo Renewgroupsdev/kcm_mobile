@@ -11,7 +11,7 @@ import { useSessionStore } from '@/core/session';
 import { toast } from '@/core/ui/toastStore';
 import { istDate } from '@/core/utils/date';
 import {
-  useAddExpense, useAppConfigQuery, useDeleteExpense, useExpenseBalance, useFormSchema, useMyAdvances, useMyExpenses, useTeamEmployeeExpenses, useTeamExpenses, useUpdateExpense,
+  useAddExpense, useAddProxyExpense, useAppConfigQuery, useDeleteExpense, useExpenseBalance, useFormSchema, useMyAdvances, useOptionsLoader, useMyExpenses, useProxyExpenses, useStaffRoster, useTeamEmployeeExpenses, useTeamExpenses, useUpdateExpense,
 } from '@/data/queries';
 import { Expense } from '@/domain/models';
 import { billRequired, crossesLimit, isFutureDate, isPeriodClosed, limitTone, limitUsage } from '@/domain/rules';
@@ -31,12 +31,24 @@ export interface DayGroup { date: string; items: Expense[]; total: number }
 /** Own entry, still SUBMITTED and created today -> may be edited / deleted. */
 export const canEditExpense = (e: Expense): boolean => e.status === 'SUBMITTED' && !e.id.startsWith('tmp-') && istDate(e.createdAt) === istDate();
 
+/** Front office has two separate flows on the same screens: its own expenses (default) and expenses entered for staff (`forStaff`). */
+export function useProxyMode(forStaff?: boolean): boolean {
+  const canProxy = usePermission(P.EXPENSE_PROXY);
+  return canProxy && !!forStaff;
+}
+
 /** accounts.expense.list - balance card, limit bar, spent entries grouped by day, received advances. */
-export function useExpenseListViewModel() {
+export function useExpenseListViewModel(start: { staff?: boolean; employeeId?: string } = {}) {
+  const { employeeId } = start;
+  const canStaff = usePermission(P.EXPENSE_PROXY);
+  const [staffView, setStaffView] = useState(!!start.staff || !!employeeId);
   const m = useMonth();
   const [segment, setSegment] = useState<ExpenseSegment>('spent');
   const [toDelete, setToDelete] = useState<Expense | null>(null);
-  const list = useMyExpenses(m.month);
+  const proxy = useProxyMode(staffView);
+  const own = useMyExpenses(m.month);
+  const entered = useProxyExpenses({ month: m.month, employeeId }, proxy);
+  const list = proxy ? entered : own;
   const bal = useExpenseBalance(m.month);
   const adv = useMyAdvances(m.month);
   const del = useDeleteExpense();
@@ -50,10 +62,13 @@ export function useExpenseListViewModel() {
   const usage = bal.data ? limitUsage(bal.data.monthSpent, bal.data.monthlyLimit) : 0;
 
   return {
-    ...m, segment, setSegment, groups, advances: adv.data ?? [], balance: bal.data, usage, tone: limitTone(usage),
+    ...m, proxy, canStaff, staffView, setStaffView, segment, setSegment,
+    /** One tab strip: spent | received | (front office) for staff. */
+    tab: (staffView && canStaff ? 'staff' : segment) as ExpenseSegment | 'staff',
+    setTab: (k: string) => { setStaffView(k === 'staff'); if (k !== 'staff') { setSegment(k as ExpenseSegment); } }, groups, advances: adv.data ?? [], balance: bal.data, usage, tone: limitTone(usage),
     loading: list.isLoading || bal.isLoading, error: list.isError || bal.isError, refreshing: list.isRefetching,
     refetch: useCallback(() => { list.refetch(); bal.refetch(); adv.refetch(); }, [list, bal, adv]),
-    add: useCallback(() => navigateTo(SCREEN.expenseAdd), []), edit: useCallback((id: string) => navigateTo(SCREEN.expenseAdd, { id }), []),
+    add: useCallback(() => navigateTo(SCREEN.expenseAdd, proxy ? { staff: true, employeeId } : undefined), [proxy, employeeId]), edit: useCallback((id: string) => navigateTo(SCREEN.expenseAdd, { id }), []),
     toDelete, askDelete: setToDelete, cancelDelete: () => setToDelete(null), deleting: del.isPending,
     confirmDelete: useCallback(async () => {
       if (!toDelete) {
@@ -71,24 +86,35 @@ export function useExpenseListViewModel() {
 }
 
 /** accounts.expense.add - server-driven 'expense' form; rules are checked before sending, the server checks again. */
-export function useExpenseAddViewModel(editId?: string) {
+export function useExpenseAddViewModel(editId?: string, forStaff?: boolean, forEmployeeId?: string) {
   const { t } = useTranslation();
   const nav = useAppNavigation();
   const schema = useFormSchema('expense');
   const cfg = useAppConfigQuery();
   const bal = useExpenseBalance();
   const list = useMyExpenses();
+  const canStaff = usePermission(P.EXPENSE_PROXY);
+  /** 'me' = own expense; a staff id = entered for that person; '' = staff flow, nobody picked yet. */
+  const [who, setWho] = useState(forEmployeeId ?? (forStaff ? '' : 'me'));
+  const proxy = canStaff && who !== 'me' && !editId;
+  const staff = useStaffRoster({}, canStaff && !editId);
+  const proxyAdd = useAddProxyExpense();
+  const employeeId = who;
+  const staffOptions = useMemo(() => (staff.data?.rows ?? []).map(r => ({ value: r.employeeId, label: `${r.name} - ${t(`role.${r.role}`)}` })), [staff.data, t]);
   const add = useAddExpense();
   const update = useUpdateExpense();
   const permissions = useSessionStore(s => s.user?.permissions ?? []);
+  const loadOptions = useOptionsLoader();
   const [error, setError] = useState<string | null>(null);
+  const [needBill, setNeedBill] = useState(false);
   const editing = editId ? list.data?.find(e => e.id === editId) : undefined;
 
   const submit = useCallback(async (v: FormValues) => {
     setError(null);
+    setNeedBill(false);
     const c = cfg.data;
     const input = {
-      date: String(v.date), category: String(v.category), amount: Number(v.amount), billPhoto: v.billPhoto as never, remark: v.remark ? String(v.remark) : undefined,
+      date: String(v.date), category: String(v.category), categoryOther: String(v.category) === 'OTHER' && v.categoryOther ? String(v.categoryOther).trim() : undefined, amount: Number(v.amount), billPhoto: v.billPhoto as never, remark: v.remark ? String(v.remark) : undefined,
       vehicleId: v.vehicleId ? String(v.vehicleId) : undefined, siteId: v.siteId ? String(v.siteId) : undefined,
     };
     const today = istDate();
@@ -99,10 +125,20 @@ export function useExpenseAddViewModel(editId?: string) {
       return setError(t('error.periodClosed'));
     }
     if (c && !input.billPhoto && billRequired(c.expense, input.category, input.amount)) {
+      setNeedBill(true);
       return setError(t('expense.billRequired'));
     }
+    if (proxy && !employeeId) {
+      return setError(t('expense.pickStaff'));
+    }
     try {
-      const crossing = !!c && !!bal.data && !editId && crossesLimit(c.expense, bal.data.monthSpent, input.amount);
+      if (proxy) {
+        await proxyAdd.mutateAsync({ employeeId, ...input });
+        hapticSuccess();
+        toast.success(t('expense.savedFor', { name: staffOptions.find(o => o.value === employeeId)?.label.split(' - ')[0] ?? '' }));
+        return nav.goBack();
+      }
+      const crossing = !canStaff && !!c && !!bal.data && !editId && crossesLimit(c.expense, bal.data.monthSpent, input.amount);
       const r = editId ? await update.mutateAsync({ id: editId, input }) : await add.mutateAsync(input);
       hapticSuccess();
       toast.success(!editId && 'queued' in r && r.queued ? t('expense.queued') : t('expense.saved'));
@@ -113,13 +149,13 @@ export function useExpenseAddViewModel(editId?: string) {
     } catch (e) {
       setError(e instanceof ApiError ? t(e.messageKey, (e.details ?? {}) as Record<string, string>) : t('error.unknown'));
     }
-  }, [cfg.data, bal.data, add, update, editId, t, nav]);
+  }, [cfg.data, bal.data, add, update, proxy, canStaff, proxyAdd, employeeId, staffOptions, editId, t, nav]);
 
   return {
-    schema: schema.data, loading: schema.isLoading || (!!editId && list.isLoading), isError: schema.isError, retry: schema.refetch, submit, submitting: add.isPending || update.isPending,
-    error, permissions, goBack: nav.goBack, balance: bal.data, config: cfg.data?.expense, readOnly: !!editId && (!editing || !canEditExpense(editing)),
+    schema: schema.data, loading: schema.isLoading || (!!editId && list.isLoading) || (canStaff && staff.isLoading), isError: schema.isError, retry: schema.refetch, submit, submitting: add.isPending || update.isPending || proxyAdd.isPending, proxy, canStaff, staffOptions, who, setWho, needBill,
+    error, permissions, loadOptions, goBack: nav.goBack, balance: bal.data, config: cfg.data?.expense, readOnly: !!editId && (!editing || !canEditExpense(editing)),
     initialValues: editing
-      ? ({ date: editing.date, category: editing.category, amount: editing.amount, remark: editing.remark, vehicleId: editing.vehicleId, siteId: editing.siteId, billPhoto: editing.billPhoto } as FormValues)
+      ? ({ date: editing.date, category: editing.category, categoryOther: editing.categoryOther, amount: editing.amount, remark: editing.remark, vehicleId: editing.vehicleId, siteId: editing.siteId, billPhoto: editing.billPhoto } as FormValues)
       : ({ date: new Date().toISOString() } as FormValues),
   };
 }

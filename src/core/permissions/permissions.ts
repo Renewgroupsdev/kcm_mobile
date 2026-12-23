@@ -9,13 +9,14 @@ export const P = {
   FUND_STAGE3: 'fund.approve.stage3', FUND_STAGE4: 'fund.approve.stage4',
   MOVEMENT_VIEW: 'movement.view', MOVEMENT_APPROVE: 'movement.approve', MOVEMENT_ARRIVAL: 'movement.arrival',
   GADAR_VIEW: 'gadar.view', GADAR_CREATE: 'gadar.create',
-  VEHICLE_HISTORY: 'vehicle.history.view', CUSTOMER_HISTORY: 'customer.history.view',
+  VEHICLE_HISTORY: 'vehicle.history.view', VEHICLE_WORK: 'vehicle.work.view', CUSTOMER_HISTORY: 'customer.history.view',
   FINANCE_AMOUNTS: 'finance.amounts.view', FINANCE_VIEW: 'finance.view',
   INV_VIEW: 'inventory.view', INV_PURCHASE_REQ: 'inventory.purchase.request', INV_GRN: 'inventory.grn',
   INV_ISSUE: 'inventory.issue', INV_RETURN: 'inventory.return', INV_DIESEL: 'inventory.diesel', INV_REPAIR: 'inventory.repair',
   PURCHASE_APPROVE: 'purchase.approve',
   TRANSFER_REQUEST: 'transfer.request', TRANSFER_APPROVE: 'transfer.approve', TRANSFER_DISPATCH: 'transfer.dispatch', TRANSFER_RECEIVE: 'transfer.receive',
   TRACKING_VIEW: 'tracking.view', ALERT_VIEW: 'alert.view', ALERT_REASON: 'alert.reason', ALERT_RESOLVE: 'alert.resolve', DIESEL_ENTRY: 'diesel.entry',
+  ATTENDANCE_VIEW: 'attendance.view', ATTENDANCE_MARK: 'attendance.mark', EXPENSE_PROXY: 'expense.proxy', EMPLOYEE_ADD: 'employee.add', ADVANCE_RECEIVE: 'advance.receive', LIFT_ADD: 'lift.add', WORK_ASSIGN: 'work.assign',
   NOTIFICATIONS: 'notifications.view', DEV_MENU: 'dev.menu',
 } as const;
 
@@ -39,6 +40,7 @@ export const ROLE_PERMISSIONS: Record<Role, string[]> = {
   OPERATOR: [...FIELD, P.DEV_MENU],
   DRIVER: [...FIELD, P.DRIVER_DOCS, P.DEV_MENU],
   EMPLOYEE: [P.EXPENSE_CREATE, P.EXPENSE_VIEW, P.PAYSLIP_VIEW, P.NOTIFICATIONS, P.DEV_MENU],
+  FRONT_OFFICE: [P.VEHICLE_WORK, P.ATTENDANCE_VIEW, P.ATTENDANCE_MARK, P.EXPENSE_PROXY, P.EMPLOYEE_ADD, P.ADVANCE_RECEIVE, P.LIFT_ADD, P.WORK_ASSIGN, P.EXPENSE_CREATE, P.EXPENSE_VIEW, P.PAYSLIP_VIEW, P.NOTIFICATIONS, P.DEV_MENU],
 };
 
 /** Union of the permission bundles of the given roles. */

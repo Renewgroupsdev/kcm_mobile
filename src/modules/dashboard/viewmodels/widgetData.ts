@@ -1,10 +1,26 @@
 import { repositories as r } from '@/data/repositories';
-import { nowISO } from '@/core/utils/date';
+import { istDate, nowISO } from '@/core/utils/date';
 import { SCREEN } from '@/core/navigation/screenIds';
+import { monthsIn, periodSpan } from '@/domain/rules';
+import { WorkSummary } from '@/domain/models';
 
 /** Normalised data every widget type renders. Resolved from `widget.dataSource`. */
 export interface KpiItem { key: string; labelKey: string; value: number; format: 'money' | 'count' | 'hours'; sensitive?: boolean; tone?: 'good' | 'bad' | 'neutral' }
 export interface ListRow { id: string; title: string; titleKey?: string; params2?: Record<string, string | number>; subtitle?: string; amount?: number; screenId?: string; params?: object }
+/** "My report": this month's work (only for people who have work logs), overall work, and the expense balance. */
+export interface ReportData {
+  month: string;
+  work?: { days: number; hours: number; overtime: number; totalDays: number; totalHours: number };
+  expense: { balance: number; given: number; spent: number; monthSpent: number; monthlyLimit: number };
+}
+/** Front-office home: today's attendance counts and the expenses this user entered. */
+export interface OverviewData {
+  attendance: { total: number; present: number; absent: number; notMarked: number; onLeave: number };
+  /** Expenses the user entered for staff. */
+  expense: { todayCount: number; todayAmount: number; monthCount: number; monthAmount: number; awaiting: number };
+  /** The user's own expenses this month. */
+  mine: { balance: number; given: number; spent: number; staffGiven: number; monthAmount: number; weekAmount: number; todayAmount: number };
+}
 export interface ChartPoint { label: string; value: number }
 
 export type WidgetData =
@@ -12,6 +28,9 @@ export type WidgetData =
   | { kind: 'list'; rows: ListRow[]; emptyKey?: string; moreScreenId?: string }
   | { kind: 'chart'; data: ChartPoint[] }
   | { kind: 'strip'; count: number; screenId: string }
+  | { kind: 'vehicleWork'; summary: WorkSummary }
+  | { kind: 'report' } & ReportData
+  | { kind: 'overview' } & OverviewData
   | { kind: 'work'; assignments: Awaited<ReturnType<typeof r.work.myAssignments>> }
   | { kind: 'none' };
 
@@ -69,10 +88,35 @@ export const widgetSources: Record<string, Source> = {
   'stock.low': async ({ threshold = 5 }) => kpi([count('s', 'dash.lowStock', (await r.inventory.items({ pageSize: 500 })).items.filter(i => i.totalStock <= threshold).length)]),
   'po.awaiting': async () => kpi([count('p', 'dash.poAwaiting', (await r.inventory.purchaseOrders()).filter(p => p.status !== 'CLOSED').length)]),
   'worklog.today': async () => ({ kind: 'work', assignments: await r.work.myAssignments() }),
-  'expense.balance': async () => {
-    const b = await r.hr.expenseBalance();
-    return kpi([{ key: 'bal', labelKey: 'dash.expenseBalance', value: b.balance, format: 'money', tone: b.balance < 0 ? 'bad' : 'good' }]);
+  'report.month': async () => {
+    const month = istDate().slice(0, 7);
+    const [b, logs] = await Promise.all([r.hr.expenseBalance(month), r.work.logs({}).catch(() => undefined)]);
+    const own = logs?.filter(l => l.endTime);
+    const inMonth = own?.filter(l => istDate(l.startTime).startsWith(month)) ?? [];
+    const sum = (xs: typeof inMonth, k: 'actualHours' | 'overtimeHours') => Math.round(xs.reduce((a, l) => a + (l[k] ?? 0), 0) * 10) / 10;
+    return {
+      kind: 'report', month,
+      work: own && own.length ? { days: new Set(inMonth.map(l => istDate(l.startTime))).size, hours: sum(inMonth, 'actualHours'), overtime: sum(inMonth, 'overtimeHours'), totalDays: new Set(own.map(l => istDate(l.startTime))).size, totalHours: sum(own, 'actualHours') } : undefined,
+      expense: { balance: b.balance, given: b.given, spent: b.spent, monthSpent: b.monthSpent, monthlyLimit: b.monthlyLimit },
+    };
   },
+  'frontoffice.overview': async () => {
+    const month = istDate().slice(0, 7);
+    const weekSpan = periodSpan('WEEK', istDate());
+    const months = Array.from(new Set([month, ...monthsIn(weekSpan)]));
+    const [day, entered, ownByMonth, bal] = await Promise.all([r.frontOffice.staff(), r.frontOffice.expenses({ month }), Promise.all(months.map(m => r.hr.myExpenses(m))), r.hr.expenseBalance(month)]);
+    const own = Array.from(new Map(ownByMonth.flat().map(x => [x.id, x])).values());
+    const mine = own.filter(x => x.status !== 'REJECTED');
+    const inWeek = mine.filter(x => istDate(x.date) >= weekSpan.from && istDate(x.date) <= weekSpan.to);
+    const today = entered.filter(x => istDate(x.createdAt) === istDate());
+    const sum = (xs: { amount: number }[]) => xs.reduce((a, x) => a + x.amount, 0);
+    return {
+      kind: 'overview', attendance: day.summary,
+      expense: { todayCount: today.length, todayAmount: sum(today), monthCount: entered.length, monthAmount: sum(entered), awaiting: entered.filter(x => x.status === 'SUBMITTED').length },
+      mine: { balance: bal.balance, given: bal.given, spent: bal.spent, staffGiven: bal.staffGiven, monthAmount: sum(mine.filter(x => istDate(x.date).startsWith(month))), weekAmount: sum(inWeek), todayAmount: sum(mine.filter(x => istDate(x.date) === istDate())) },
+    };
+  },
+  'frontoffice.work': async () => ({ kind: 'vehicleWork', summary: await r.frontOffice.workSummary() }),
   'notifications.recent': async () => {
     const n = await r.notification.list();
     return { kind: 'list', rows: n.slice(0, 5).map(x => ({ id: x.id, title: '', titleKey: x.titleKey, params2: x.bodyParams, screenId: SCREEN.notifications })), moreScreenId: SCREEN.notifications };

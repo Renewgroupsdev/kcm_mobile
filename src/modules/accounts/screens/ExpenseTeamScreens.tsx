@@ -62,7 +62,7 @@ export function ExpenseTeamEmployeeScreen({ route }: { route: { params: { employ
             <Card key={e.id}>
               <View style={s.row}>
                 <View style={{ flex: 1 }}>
-                  <AppText variant="h3">{t(`master.expense.${e.category.toLowerCase().replace(/_(\w)/g, (_m, c: string) => c.toUpperCase())}`, { defaultValue: e.category })}</AppText>
+                  <AppText variant="h3">{e.category === 'OTHER' && e.categoryOther ? e.categoryOther : t(`master.expense.${e.category.toLowerCase().replace(/_(\w)/g, (_m, c: string) => c.toUpperCase())}`, { defaultValue: e.category })}</AppText>
                   <AppText variant="caption" color="textSecondary">{formatDate(e.date)}{e.remark ? ` · ${e.remark}` : ''}</AppText>
                 </View>
                 {e.billPhoto ? <Image source={{ uri: e.billPhoto.uri }} style={s.thumb} /> : null}

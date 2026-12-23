@@ -5,7 +5,7 @@ import { SCREEN } from './screenIds';
 import { registry } from './screenRegistry';
 import { useSessionStore } from '@/core/session/sessionStore';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 export type RootParamList = Record<string, any>;
 export const navigationRef = createNavigationContainerRef<RootParamList>();
 

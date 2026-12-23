@@ -3,7 +3,7 @@ import { P } from '@/core/permissions/permissions';
 import { makeComingSoon } from '@/modules/common/screens/ComingSoonScreen';
 import { ApprovalInboxScreen, FundDetailScreen, GadarAddScreen, GadarListScreen, MovementArrivalScreen, MovementDetailScreen, MovementListScreen } from './screens';
 import { CustomerHistoryScreen, CustomerSearchScreen, FinanceScreen, LedgerScreen, VehicleHistoryScreen, VehicleSearchScreen } from './screens';
-import { DriverDocsScreen, ExpenseAddScreen, ExpenseListScreen, ExpenseTeamEmployeeScreen, ExpenseTeamScreen, PayslipDetailScreen, PayslipListScreen } from './screens';
+import { DriverDocsScreen, ExpenseAddScreen, ExpenseAnalysisScreen, LiftAddScreen, ExpenseListScreen, ExpenseTeamEmployeeScreen, ExpenseTeamScreen, PayslipDetailScreen, PayslipListScreen } from './screens';
 import { CallbacksScreen, CallListScreen, CustomerFollowUpScreen, LogCallScreen, RemindersScreen } from './screens';
 import { WorkCaptureScreen } from './screens/WorkCaptureScreen';
 import { WorkListScreen } from './screens/WorkListScreen';
@@ -49,15 +49,17 @@ export function registerAccountsScreens(): void {
     { id: SCREEN.gadar, component: GadarListScreen, titleKey: 'nav.gadar', icon: 'bridge', permissions: [P.GADAR_VIEW, P.GADAR_CREATE], module: 'accounts', headerShown: false },
     { id: SCREEN.gadarAdd, component: GadarAddScreen, titleKey: 'gadar.add', icon: 'bridge', permissions: [P.GADAR_CREATE], module: 'accounts', headerShown: false },
     // --- Module A4: history, profit, ledgers ---
-    { id: SCREEN.vehicles, component: VehicleSearchScreen, titleKey: 'nav.vehicles', icon: 'truck', permissions: [P.VEHICLE_HISTORY], module: 'accounts', headerShown: false },
-    { id: SCREEN.vehicleHistory, component: VehicleHistoryScreen, titleKey: 'nav.vehicles', icon: 'truck', permissions: [P.VEHICLE_HISTORY], module: 'accounts', headerShown: false },
+    { id: SCREEN.vehicles, component: VehicleSearchScreen, titleKey: 'nav.vehicles', icon: 'truck', permissions: [P.VEHICLE_HISTORY, P.VEHICLE_WORK], module: 'accounts', headerShown: false },
+    { id: SCREEN.vehicleHistory, component: VehicleHistoryScreen, titleKey: 'nav.vehicles', icon: 'truck', permissions: [P.VEHICLE_HISTORY, P.VEHICLE_WORK], module: 'accounts', headerShown: false },
     { id: SCREEN.customers, component: CustomerSearchScreen, titleKey: 'nav.customers', icon: 'account-group', permissions: [P.CUSTOMER_HISTORY], module: 'accounts', headerShown: false },
     { id: SCREEN.customerHistory, component: CustomerHistoryScreen, titleKey: 'nav.customers', icon: 'account', permissions: [P.CUSTOMER_HISTORY], module: 'accounts', headerShown: false },
     { id: SCREEN.finance, component: FinanceScreen, titleKey: 'nav.finance', icon: 'chart-line', permissions: [P.FINANCE_VIEW], module: 'accounts', headerShown: false },
     { id: SCREEN.ledger, component: LedgerScreen, titleKey: 'ledger.title', icon: 'book-open-variant', permissions: [P.FINANCE_AMOUNTS], module: 'accounts', headerShown: false },
     // --- Module A5: expenses, payslips, driver documents ---
     { id: SCREEN.expenses, component: ExpenseListScreen, titleKey: 'nav.expenses', icon: 'receipt-text', permissions: [P.EXPENSE_CREATE, P.EXPENSE_VIEW], module: 'accounts', headerShown: false },
-    { id: SCREEN.expenseAdd, component: ExpenseAddScreen, titleKey: 'nav.addExpense', icon: 'receipt-text-plus', permissions: [P.EXPENSE_CREATE], module: 'accounts', headerShown: false },
+    { id: SCREEN.expenseAdd, component: ExpenseAddScreen, titleKey: 'nav.addExpense', icon: 'receipt-text-plus', permissions: [P.EXPENSE_CREATE, P.EXPENSE_PROXY], module: 'accounts', headerShown: false },
+    { id: SCREEN.expenseAnalysis, component: ExpenseAnalysisScreen, titleKey: 'spend.title', icon: 'chart-box', permissions: [P.EXPENSE_VIEW], module: 'accounts', headerShown: false },
+    { id: SCREEN.liftAdd, component: LiftAddScreen, titleKey: 'lift.add', icon: 'crane', permissions: [P.LIFT_ADD], module: 'accounts', headerShown: false },
     { id: SCREEN.expenseTeam, component: ExpenseTeamScreen, titleKey: 'expense.team', icon: 'account-cash', permissions: [P.FINANCE_AMOUNTS], module: 'accounts', headerShown: false },
     { id: SCREEN.expenseTeamEmployee, component: ExpenseTeamEmployeeScreen, titleKey: 'expense.team', icon: 'account-cash', permissions: [P.FINANCE_AMOUNTS], module: 'accounts', headerShown: false },
     { id: SCREEN.payslips, component: PayslipListScreen, titleKey: 'nav.payslips', icon: 'file-document-outline', permissions: [P.PAYSLIP_VIEW], module: 'accounts', headerShown: false },

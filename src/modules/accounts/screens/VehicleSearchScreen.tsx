@@ -1,49 +1,55 @@
 import React from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { AppText, Badge, StatusPill } from '@/components/atoms';
-import { Card, EmptyState, ErrorState, LoadingState } from '@/components/molecules';
+import { AppText, Icon } from '@/components/atoms';
+import { EmptyState, ErrorState, LoadingState } from '@/components/molecules';
 import { SearchBar } from '@/components/inputs';
 import { ScreenContainer } from '@/components/organisms';
 import { makeStyles, useTheme } from '@/core/theme';
-import { ChipStrip } from '../components/HistoryParts';
-import { useVehicleSearchViewModel, VEHICLE_STATUSES, VEHICLE_TYPES } from '../viewmodels/useVehicleViewModels';
+import { FilterSheet, StatusTiles, VehicleCard } from '../components/VehicleParts';
+import { useVehicleSearchViewModel, VEHICLE_TYPES } from '../viewmodels/useVehicleViewModels';
 
 const useStyles = makeStyles(t => ({
-  item: { marginBottom: t.spacing.sm, gap: 2 },
-  head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  dot: { width: 10, height: 10, borderRadius: 5, marginRight: 6 },
-  meta: { flexDirection: 'row', alignItems: 'center', marginTop: 4, gap: 8 },
+  gap: { gap: t.spacing.md },
+  searchRow: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm },
+  grow: { flex: 1 },
+  filterBtn: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  badge: { position: 'absolute', top: -4, right: -4, minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  list: { gap: t.spacing.sm },
 }));
 
-/** accounts.vehicles - find a vehicle by reg no / chassis / name; filter by type, status, site, customer. */
+/** accounts.vehicles - search, status tiles with counts, a filter sheet (type / site / customer) and vehicle cards. */
 export function VehicleSearchScreen() {
   const s = useStyles();
   const { t } = useTranslation();
   const c = useTheme().colors;
   const vm = useVehicleSearchViewModel();
+  const tiles = [{ key: undefined, label: t('filter.all'), count: vm.total }, ...vm.counts.map(x => ({ ...x, label: t(`vehicle.status.${x.key}`) }))];
   return (
-    <ScreenContainer title={t('nav.vehicles')} refreshing={vm.refreshing} onRefresh={vm.refetch}>
-      <SearchBar value={vm.search} onChangeText={vm.setSearch} placeholder={t('vehicle.searchHint')} debounceMs={300} />
-      <ChipStrip allLabel={t('filter.all')} value={vm.type} onChange={vm.setType} options={VEHICLE_TYPES.map(k => ({ key: k, label: t(`vehicle.type.${k}`) }))} />
-      <ChipStrip allLabel={t('filter.all')} value={vm.status} onChange={vm.setStatus} options={VEHICLE_STATUSES.map(k => ({ key: k, label: t(`vehicle.status.${k}`) }))} />
-      <ChipStrip allLabel={t('vehicle.allSites')} value={vm.siteId} onChange={vm.setSiteId} options={vm.sites.map(x => ({ key: x.id, label: x.name }))} />
-      <ChipStrip allLabel={t('vehicle.allCustomers')} value={vm.customerId} onChange={vm.setCustomerId} options={vm.customers.map(x => ({ key: x.id, label: x.name }))} />
-      {vm.loading ? <LoadingState /> : vm.error ? <ErrorState onRetry={vm.refetch} /> : vm.items.length === 0 ? <EmptyState icon="truck-outline" title={t('vehicle.none')} /> : vm.items.map(v => (
-        <Card key={v.id} style={s.item} onPress={() => vm.open(v.id)}>
-          <View style={s.head}>
-            <AppText variant="h3">{v.name}</AppText>
-            <StatusPill status={v.status} label={t(`vehicle.status.${v.status}`)} />
+    <ScreenContainer title={t('nav.vehicles')} subtitle={t('vehicle.count', { count: vm.items.length })} refreshing={vm.refreshing} onRefresh={vm.refetch}>
+      <View style={s.gap}>
+        <View style={s.searchRow}>
+          <View style={s.grow}><SearchBar value={vm.search} onChangeText={vm.setSearch} placeholder={t('vehicle.searchHint')} debounceMs={300} /></View>
+          <View>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('vehicle.filters')} onPress={vm.openSheet} style={[s.filterBtn, { backgroundColor: vm.activeFilters ? c.primary : c.surface, borderWidth: 1, borderColor: vm.activeFilters ? c.primary : c.border }]}>
+              <Icon name="tune-variant" size={22} color={vm.activeFilters ? 'primaryContrast' : 'primary'} />
+            </Pressable>
+            {vm.activeFilters ? <View style={[s.badge, { backgroundColor: c.accent }]}><AppText variant="caption" bold color="primaryContrast">{vm.activeFilters}</AppText></View> : null}
           </View>
-          <AppText variant="caption" color="textSecondary">{v.regNo ?? t('vehicle.notRegistered', { chassis: v.chassisNo.slice(-4) })}</AppText>
-          <AppText variant="caption" color="textSecondary" numberOfLines={1}>{[v.siteName, v.customerName].filter(Boolean).join(' · ') || t('vehicle.unassigned')}</AppText>
-          <View style={s.meta}>
-            {v.engineOn !== undefined ? <View style={[s.dot, { backgroundColor: v.engineOn ? c.success : c.textMuted }]} /> : null}
-            {v.operatorName ? <AppText variant="caption">{v.operatorName}</AppText> : null}
-            {v.fuelPercent !== undefined ? <Badge label={`${v.fuelPercent}%`} tone={v.fuelPercent < 20 ? 'danger' : 'neutral'} /> : null}
-          </View>
-        </Card>
-      ))}
+        </View>
+        <StatusTiles items={tiles} value={vm.status} onChange={vm.setStatus} />
+        {vm.loading ? <LoadingState /> : vm.error ? <ErrorState onRetry={vm.refetch} /> : vm.items.length === 0 ? <EmptyState icon="truck-outline" title={t('vehicle.none')} /> : (
+          <View style={s.list}>{vm.items.map(v => <VehicleCard key={v.id} v={v} onPress={() => vm.open(v.id)} />)}</View>
+        )}
+      </View>
+      <FilterSheet
+        visible={vm.sheet} onClose={vm.closeSheet} count={vm.items.length} onClear={vm.clearFilters}
+        groups={[
+          { title: t('vehicle.filterType'), value: vm.type, onChange: vm.setType, allLabel: t('filter.all'), options: VEHICLE_TYPES.map(k => ({ key: k, label: t(`vehicle.type.${k}`) })) },
+          { title: t('vehicle.filterSite'), value: vm.siteId, onChange: vm.setSiteId, allLabel: t('vehicle.allSites'), options: vm.sites.map(x => ({ key: x.id, label: x.name })) },
+          { title: t('vehicle.filterCustomer'), value: vm.customerId, onChange: vm.setCustomerId, allLabel: t('vehicle.allCustomers'), options: vm.customers.map(x => ({ key: x.id, label: x.name })) },
+        ]}
+      />
     </ScreenContainer>
   );
 }

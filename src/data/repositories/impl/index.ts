@@ -4,3 +4,4 @@ export * from './FundMovementRepositories';
 export * from './HistoryFinanceHrRepositories';
 export * from './InventoryRepositories';
 export * from './TransferTrackingNotifRepositories';
+export * from './FrontOfficeRepository';

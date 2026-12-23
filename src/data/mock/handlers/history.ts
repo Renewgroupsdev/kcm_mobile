@@ -11,11 +11,14 @@ import {
 import { MockDatabase } from '../db';
 import { simNow } from '../telemetry/clock';
 import { callsOf, missedPromise } from './billing';
+import { liftsTab } from './lifts';
 import { vehicleMonthPnL } from './finance';
 import { Range, rangeOf } from './pnl';
 import { Route } from './types';
 import { inScope } from './util';
 
+/** Work-history-only users (front office): vehicle search + overview + sites + day logs. No service, documents, loans, expenses, tracking, finance. */
+const workOnly = (u: User): boolean => !u.permissions.includes(P.VEHICLE_HISTORY);
 const amounts = (u: User) => u.permissions.includes(P.FINANCE_AMOUNTS);
 const r1 = (n: number) => Math.round(n * 100) / 100;
 const personName = (db: MockDatabase, id: string | undefined) => (id ? db.collection('users').get(id)?.name ?? db.collection('employees').get(id)?.name : undefined);
@@ -185,25 +188,37 @@ function customerSiteNodes(db: MockDatabase, u: User, customerId: string): Custo
 
 export const historyRoutes: Route[] = [
   {
-    method: 'GET', path: '/vehicles', permissions: [P.VEHICLE_HISTORY, P.TRACKING_VIEW, P.INV_DIESEL, P.WORKLOG_VIEW],
+    method: 'GET', path: '/vehicles', permissions: [P.VEHICLE_HISTORY, P.VEHICLE_WORK, P.TRACKING_VIEW, P.INV_DIESEL, P.WORKLOG_VIEW],
     handler: ({ db, me, query }) => vehicleSearch(db, me(), query),
   },
   {
-    // ?tab=overview|sites|service|expenses|tracking (no tab: legacy combined payload). Finance tab: /finance/vehicle-pnl/:id.
-    method: 'GET', path: '/vehicles/:id/history', permissions: [P.VEHICLE_HISTORY],
+    // ?tab=overview|sites|lifts|service|expenses|tracking (no tab: legacy combined payload). Finance tab: /finance/vehicle-pnl/:id.
+    method: 'GET', path: '/vehicles/:id/history', permissions: [P.VEHICLE_HISTORY, P.VEHICLE_WORK],
     handler: ({ db, me, params, query }) => {
       const u = me();
       const v = getVehicle(db, u, params.id);
       const r = rangeOf(query, nowISO());
+      if (workOnly(u) && query.tab && query.tab !== 'overview' && query.tab !== 'sites' && query.tab !== 'lifts') {
+        throw errors.forbidden();
+      }
       switch (query.tab) {
-        case 'overview': return overview(db, u, v, r);
+        case 'overview': return workOnly(u) ? { ...overview(db, u, v, r), expiring: [], nextService: null } : overview(db, u, v, r);
         case 'sites': return sitesTab(db, u, v, query.from || query.month ? r : { from: '2000-01-01', to: '2100-01-01' }, query);
+        case 'lifts': return liftsTab(db, v.id, query.from || query.month ? r : { from: '2000-01-01', to: '2100-01-01' });
         case 'service': return serviceTab(db, u, v);
         case 'expenses': return expensesTab(db, u, v);
         case 'tracking': return trackingTab(db, v);
         default: break;
       }
       const sites = sitesTab(db, u, v, { from: '2000-01-01', to: '2100-01-01' }, {}).rows;
+      if (workOnly(u)) {
+        return {
+          vehicle: strip(v, ['purchasePrice'], false), currentSite: db.collection('sites').get(v.currentAssignment?.siteId ?? '') ?? null,
+          currentCustomer: db.collection('customers').get(v.currentAssignment?.customerId ?? '') ?? null, operator: personName(db, v.currentAssignment?.operatorId) ?? null,
+          pastSites: sites.map(x => ({ siteId: x.siteId, siteName: x.siteName, from: x.from, to: x.to, hours: x.actualHours, photos: 0 })),
+          service: [], documents: [], tracking: null, alerts: [], today: nowISO().slice(0, 10),
+        };
+      }
       const sum = db.collection('dailySummaries').where(s => s.vehicleId === v.id).sort((a, b) => b.date.localeCompare(a.date))[0];
       const last = trackingTab(db, v).last;
       const out: Record<string, unknown> = {
@@ -224,7 +239,7 @@ export const historyRoutes: Route[] = [
   },
   {
     // Day-wise work logs of a vehicle at one site (start/end photos).
-    method: 'GET', path: '/vehicles/:id/sites/:siteId/logs', permissions: [P.VEHICLE_HISTORY],
+    method: 'GET', path: '/vehicles/:id/sites/:siteId/logs', permissions: [P.VEHICLE_HISTORY, P.VEHICLE_WORK],
     handler: ({ db, me, params }): SiteWorkLogRow[] => {
       const u = me();
       getVehicle(db, u, params.id);

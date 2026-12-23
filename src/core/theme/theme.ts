@@ -6,6 +6,7 @@ export type StatusTone = 'success' | 'warning' | 'danger' | 'info' | 'neutral';
 
 /** Status string -> tone. Can be overridden by server config later. */
 export const defaultStatusMap: Record<string, StatusTone> = {
+  PRESENT: 'success', ABSENT: 'danger', LEAVE: 'info', NOT_MARKED: 'warning',
   APPROVED: 'success', COMPLETED: 'success', CLOSED: 'success', PAID: 'success', OK: 'success',
   PENDING: 'warning', PARTIAL: 'warning', IN_TRANSIT: 'warning', REQUESTED: 'warning',
   OPEN: 'info', DISPATCHED: 'info', IN_PROGRESS: 'info', REASON_GIVEN: 'info',

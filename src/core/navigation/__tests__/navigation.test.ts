@@ -108,9 +108,9 @@ describe('dashboard widgets per role', () => {
     expect(await widgets(ID.uChief)).toEqual(expect.arrayContaining(['approvals.pending', 'calllist.today']));
   });
   it('operator, storekeeper, employee, site', async () => {
-    expect(await widgets(ID.uOperator)).toEqual(['worklog.today', 'expense.balance', 'tracking.alerts.mine', 'static']);
+    expect(await widgets(ID.uOperator)).toEqual(['worklog.today', 'report.month', 'tracking.alerts.mine', 'static']);
     expect(await widgets(ID.uStore)).toEqual(['stock.low', 'po.awaiting', 'transfers.toDispatch', 'transfers.toReceive', 'returnables.overdue']);
-    expect(await widgets(ID.uEmployee)).toEqual(['expense.balance', 'payslip.last']);
+    expect(await widgets(ID.uEmployee)).toEqual(['report.month', 'payslip.last']);
     expect(await widgets(ID.uSite)).toEqual(['finance.summary.month', 'tracking.vehicles.mine', 'tracking.alerts.open', 'transfers.toReceive', 'gadar.month']);
   });
 });

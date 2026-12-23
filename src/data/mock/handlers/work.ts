@@ -13,7 +13,7 @@ const isPhoto = (p: unknown): p is Photo => !!p && typeof p === 'object' && type
 /** Assignment + joined display data (vehicle, site, customer, Sunday policy, work log, site in-charge). */
 function view(db: MockDatabase, a: WorkAssignment) {
   const site = db.collection('sites').get(a.siteId);
-  const order = db.collection('workOrders').get(a.workOrderId);
+  const order = db.collection('workOrders').get(a.workOrderId ?? '');
   const inCharge = db.collection('users').where(u => u.roles.includes('SITE_INCHARGE') && inScope(u.scope.siteIds, a.siteId))[0];
   return {
     ...a, vehicle: db.collection('vehicles').get(a.vehicleId), site,
@@ -48,7 +48,7 @@ export const workRoutes: Route[] = [
       }
       const day = a.allocatedStart.slice(0, 10);
       const summary = db.collection('dailySummaries').where(x => x.vehicleId === a.vehicleId && x.date.slice(0, 10) === day)[0];
-      return { ...view(db, a), workOrder: db.collection('workOrders').get(a.workOrderId), engineHours: summary?.engineHours ?? null };
+      return { ...view(db, a), workOrder: db.collection('workOrders').get(a.workOrderId ?? ''), engineHours: summary?.engineHours ?? null };
     },
   },
   {

@@ -9,7 +9,7 @@ import { P } from '@/core/permissions/permissions';
 import { hapticSuccess } from '@/core/services/camera';
 import { useSessionStore } from '@/core/session';
 import { toast } from '@/core/ui/toastStore';
-import { useAddErection, useErections, useFormSchema, useGadarSummary, useUpdateErection } from '@/data/queries';
+import { useAddErection, useErections, useFormSchema, useGadarSummary, useOptionsLoader, useUpdateErection } from '@/data/queries';
 import { GadarErectionView } from '@/domain/models/views';
 
 export interface MonthGroup { key: string; label: string; items: GadarErectionView[]; gadars: number; days: number; tons: number }
@@ -43,6 +43,7 @@ export function useGadarAddViewModel(editId?: string) {
   const add = useAddErection();
   const update = useUpdateErection();
   const permissions = useSessionStore(s => s.user?.permissions ?? []);
+  const loadOptions = useOptionsLoader();
   const [error, setError] = useState<string | null>(null);
   const editing = editId ? list.data?.find(e => e.id === editId) : undefined;
 
@@ -64,7 +65,7 @@ export function useGadarAddViewModel(editId?: string) {
 
   return {
     schema: schema.data, loading: schema.isLoading || (!!editId && list.isLoading), isError: schema.isError, retry: schema.refetch, submit, submitting: add.isPending || update.isPending,
-    error, permissions, goBack: nav.goBack, readOnly: !!editId && !!editing && !editing.canEdit,
+    error, permissions, loadOptions, goBack: nav.goBack, readOnly: !!editId && !!editing && !editing.canEdit,
     initialValues: editing ? ({ date: editing.date, siteId: editing.siteId, vehicleId: editing.vehicleId, gadarCount: editing.gadarCount, totalDays: editing.totalDays, totalTons: editing.totalTons, remark: editing.remark } as FormValues) : ({ date: new Date().toISOString() } as FormValues),
   };
 }

@@ -1,5 +1,5 @@
 import { MockDatabase } from '../db';
-import { FieldSchema, FieldType, FormSchema } from '@/domain/models';
+import { FieldSchema, FieldType, FormSchema, FormSection } from '@/domain/models';
 
 /** English labels for every form key (merged into the i18n "form" namespace). */
 export const formLabelsEn: Record<string, Record<string, string>> = {};
@@ -7,7 +7,8 @@ export const formLabelsEn: Record<string, Record<string, string>> = {};
 type Extra = Partial<Omit<FieldSchema, 'key' | 'type' | 'labelKey'>>;
 
 class FormBuilder {
-  fields: FieldSchema[] = [];
+  sections: FormSection[] = [{ fields: [] }];
+  get fields(): FieldSchema[] { return this.sections[this.sections.length - 1].fields; }
   constructor(private id: string, private title: string, private submit: string) {
     formLabelsEn[id] = { title, submit };
   }
@@ -19,6 +20,13 @@ class FormBuilder {
     return this;
   }
 
+  /** Starts a collapsed "more details" section; the following fields go inside it. */
+  more(label: string): this {
+    formLabelsEn[this.id].more = label;
+    this.sections.push({ titleKey: `form.${this.id}.more`, collapsible: true, fields: [] });
+    return this;
+  }
+
   /** Select with inline options. */
   sel(key: string, label: string, options: [string, string][], extra: Extra = {}): this {
     options.forEach(([v, l]) => (formLabelsEn[this.id][`${key}.${v}`] = l));
@@ -26,7 +34,7 @@ class FormBuilder {
   }
 
   build(): FormSchema & { id: string } {
-    return { id: this.id, version: 1, titleKey: `form.${this.id}.title`, submitLabelKey: `form.${this.id}.submit`, sections: [{ fields: this.fields }] };
+    return { id: this.id, version: 1, titleKey: `form.${this.id}.title`, submitLabelKey: `form.${this.id}.submit`, sections: this.sections };
   }
 }
 
@@ -37,12 +45,24 @@ export function buildForms(): (FormSchema & { id: string })[] {
   return [
     fb('expense', 'Add expense', 'Save expense')
       .f('date', 'date', 'Date', { required: true })
-      .f('category', 'select', 'Category', { required: true, optionsSource: 'masters/expense-categories' })
+      .f('category', 'select', 'Category', { required: true, optionsSource: 'expense-categories' })
+      .f('categoryOther', 'text', 'What is this expense for?', { visibleWhen: { field: 'category', equals: 'OTHER' }, requiredWhen: { field: 'category', equals: 'OTHER' }, maxLength: 40, pattern: '^(?=(?:.*\\S){3}).{3,}$' })
       .f('amount', 'amount', 'Amount', { required: true, min: 100 })
-      .f('vehicleId', 'select', 'Vehicle (optional)', { optionsSource: 'vehicles?scope=mine' })
-      .f('siteId', 'select', 'Project site (optional)', { optionsSource: 'sites?scope=mine' })
-      .f('remark', 'textarea', 'Remark', { maxLength: 200, requiredWhen: { field: 'category', equals: 'OTHER' } })
+      .more('More details (optional)')
+      .f('vehicleId', 'select', 'Vehicle', { optionsSource: 'vehicles?scope=mine' })
+      .f('siteId', 'select', 'Project site', { optionsSource: 'sites?scope=mine' })
+      .f('remark', 'textarea', 'Remark', { maxLength: 200 })
       .f('billPhoto', 'photo', 'Bill photo', {})
+      .build(),
+    fb('liftRecord', 'Add crane work', 'Save record')
+      .f('vehicleId', 'select', 'Vehicle', { required: true, optionsSource: 'vehicles?scope=mine' })
+      .f('date', 'date', 'Date', { required: true })
+      .f('load', 'text', 'What was lifted', { required: true, maxLength: 80 })
+      .f('tons', 'number', 'Total tons', { required: true, min: 0.1, max: 1000 })
+      .f('lifts', 'number', 'Number of lifts (optional)', { min: 1, max: 500 })
+      .more('More details (optional)')
+      .f('remark', 'textarea', 'Remark', { maxLength: 200 })
+      .f('photo', 'photo', 'Photo', {})
       .build(),
     fb('gadarEntry', 'Gadar entry', 'Save entry')
       .f('date', 'date', 'Date', { required: true })
@@ -82,7 +102,7 @@ export function buildForms(): (FormSchema & { id: string })[] {
       .f('barcode', 'barcode', 'Item barcode', { required: true })
       .f('qty', 'number', 'Quantity', { required: true, min: 1 })
       .sel('toType', 'Issue to', [['EMPLOYEE', 'Employee'], ['VEHICLE', 'Vehicle'], ['SITE', 'Site']], { required: true })
-      .f('toId', 'select', 'Name', { required: true, optionsSource: 'masters/issue-targets' })
+      .f('toId', 'select', 'Name', { required: true, optionsSource: 'issue-targets' })
       .f('photo', 'photo', 'Photo of issued item', { required: true })
       .build(),
     fb('returnItem', 'Return item', 'Record return')
@@ -125,3 +145,6 @@ export function buildForms(): (FormSchema & { id: string })[] {
 export function seedForms(db: MockDatabase): void {
   db.collection('forms').insertMany(buildForms());
 }
+
+/** Fills the English form labels at import time, so they exist even when the saved mock DB is loaded without re-seeding. */
+buildForms();

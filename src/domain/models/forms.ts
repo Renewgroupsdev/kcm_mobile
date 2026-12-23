@@ -39,7 +39,8 @@ export interface FieldSchema {
   colSpan?: 1 | 2;
 }
 
-export interface FormSection { titleKey?: string; fields: FieldSchema[] }
+/** `collapsible`: the section starts closed (title = tap target). It opens by itself when a field in it is required, has a value or has an error. */
+export interface FormSection { titleKey?: string; collapsible?: boolean; fields: FieldSchema[] }
 
 export interface FormSchema {
   id: string;

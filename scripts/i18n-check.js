@@ -20,6 +20,7 @@ const load = l => flat(JSON.parse(fs.readFileSync(path.join(LOCALES, l, 'common.
 const en = load('en');
 const ta = load('ta');
 const hi = load('hi');
+const bn = load('bn');
 const base = k => k.replace(/_(one|other|zero|two|few|many)$/, '');
 const enBases = new Set(Object.keys(en).map(base));
 
@@ -36,6 +37,7 @@ const report = (title, list) => {
 const skip = k => DEV_ONLY.includes(k.split('.')[0]) || DYNAMIC_PREFIXES.some(p => k.startsWith(p));
 report('keys in en but missing in ta', Object.keys(en).filter(k => !skip(k) && !(k in ta)));
 report('keys in en but missing in hi', Object.keys(en).filter(k => !skip(k) && !(k in hi)));
+report('keys in en but missing in bn', Object.keys(en).filter(k => !skip(k) && !(k in bn)));
 
 const files = [];
 (function walk(d) {
@@ -55,6 +57,6 @@ files.forEach(f => {
 report('t() keys used in code but missing in en', [...used].filter(([k]) => !enBases.has(k) && !skip(k)).map(([k, f]) => `${k}   (${f})`));
 
 const placeholders = Object.entries(hi).filter(([, v]) => typeof v === 'string' && v.startsWith('[HI]')).length;
-console.log(`\ni18n: en ${Object.keys(en).length} keys, ta ${Object.keys(ta).length}, hi ${Object.keys(hi).length}; Hindi placeholders awaiting review: ${placeholders}`);
+console.log(`\ni18n: en ${Object.keys(en).length} keys, ta ${Object.keys(ta).length}, hi ${Object.keys(hi).length}; Hindi placeholders awaiting review: ${placeholders}; bn ${Object.keys(bn).length}`);
 if (failed) process.exit(1);
 console.log('✔ i18n:check passed');

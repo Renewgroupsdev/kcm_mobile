@@ -11,3 +11,4 @@ export * from './InventoryRepository';
 export * from './TransferRepository';
 export * from './TrackingRepository';
 export * from './NotificationRepository';
+export * from './FrontOfficeRepository';

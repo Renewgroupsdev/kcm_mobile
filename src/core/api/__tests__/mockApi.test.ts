@@ -215,9 +215,9 @@ describe('tracking', () => {
 });
 
 describe('hr + masters', () => {
-  it('expense: bill photo required, balance = given - spent', async () => {
+  it('expense: bill photo optional, balance = given - spent', async () => {
     const emp = as(ID.uEmployee);
-    expect((await fail(emp.post('/expenses', { date: nowISO(), category: 'FUEL', amount: 500 }))).status).toBe(422);
+    expect((await fail(emp.post('/expenses', { date: nowISO(), category: 'FOOD' }))).status).toBe(422);
     const b0 = await as(ID.uOperator).get<{ balance: number; given: number }>('/me/expense-balance');
     await as(ID.uOperator).post('/expenses', { date: nowISO(), category: 'FOOD', amount: 50000, billPhoto: { uri: 'mock://b.jpg', capturedAt: nowISO() } });
     const b1 = await as(ID.uOperator).get<{ balance: number; given: number }>('/me/expense-balance');
@@ -226,7 +226,7 @@ describe('hr + masters', () => {
   it('forms and masters are served', async () => {
     const f = await as(ID.uEmployee).get<{ id: string; sections: unknown[] }>('/forms/expense');
     expect(f.id).toBe('expense');
-    expect((await as(ID.uEmployee).get<unknown[]>('/masters/expense-categories')).length).toBe(10);
+    expect((await as(ID.uEmployee).get<unknown[]>('/masters/expense-categories')).length).toBe(17);
     expect((await fail(as(ID.uEmployee).get('/forms/none'))).status).toBe(404);
   });
 });

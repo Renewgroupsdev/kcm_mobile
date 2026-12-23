@@ -11,31 +11,35 @@ const monthOf = (q: { month?: unknown }): string | undefined => (typeof q.month 
 const inMonth = (date: string, month?: string): boolean => !month || istDate(date).slice(0, 7) === month;
 const counted = (e: Expense): boolean => e.status !== 'REJECTED';
 
-/** given - spent (rejected entries excluded) = balance; month spent is compared with the configured limit. */
+/** received - own spent - paid out for staff (rejected entries excluded) = in hand; month spent is compared with the configured limit. */
 export function expenseBalance(db: MockDatabase, employeeId: string, month: string) {
   const given = db.collection('advances').where(a => a.employeeId === employeeId).reduce((s, a) => s + a.amount, 0);
   const mine = db.collection('expenses').where(e => e.employeeId === employeeId && counted(e));
   const spent = mine.reduce((s, e) => s + e.amount, 0);
+  const userId = db.collection('users').where(u => u.employeeId === employeeId)[0]?.id;
+  const staffGiven = userId ? db.collection('expenses').where(e => e.enteredBy === userId && e.employeeId !== employeeId && counted(e)).reduce((s, e) => s + e.amount, 0) : 0;
   const monthSpent = mine.filter(e => inMonth(e.date, month)).reduce((s, e) => s + e.amount, 0);
   const cfg = db.collection('config').get('app');
   const limit = cfg?.expense.monthlyLimitPaise ?? 0;
-  return { given, spent, balance: given - spent, monthSpent, monthlyLimit: limit, mode: cfg?.expense.mode ?? 'LIMIT', overLimit: monthSpent > limit };
+  return { given, spent, staffGiven, balance: given - spent - staffGiven, monthSpent, monthlyLimit: limit, mode: cfg?.expense.mode ?? 'LIMIT', overLimit: monthSpent > limit };
 }
 
 /** Shared by create + edit. Returns the clean field set or throws a validation / conflict error. */
-function validated(db: MockDatabase, body: Record<string, unknown>) {
+export function validated(db: MockDatabase, body: Record<string, unknown>) {
   const date = str(body.date, 'date');
   const category = str(body.category, 'category');
   const amount = num(body.amount, 'amount', 1);
   const cfg = db.collection('config').get('app');
   const photo = body.billPhoto as Photo | undefined;
-  const noBill = !!cfg?.expense.noBillCategories.includes(category) && amount < (cfg?.expense.noBillBelowPaise ?? 0);
+  const noBill = !cfg?.expense.billMandatory || (cfg.expense.noBillCategories.includes(category) && amount < cfg.expense.noBillBelowPaise);
   if (!photo?.uri && !noBill) {
     throw errors.validation('validation.photoRequired');
   }
   const remark = typeof body.remark === 'string' ? body.remark.trim() : '';
-  if (category === 'OTHER' && !remark) {
-    throw errors.validation('validation.remarkRequired');
+  // "Other" needs the person to say what it was (3-40 characters); other categories never store it.
+  const other = typeof body.categoryOther === 'string' ? body.categoryOther.trim().replace(/\s+/g, ' ') : '';
+  if (category === 'OTHER' && (other.length < 3 || other.length > 40)) {
+    throw errors.validation('validation.otherRequired');
   }
   if (istDate(date) > istDate(nowISO())) {
     throw errors.validation('error.futureDate');
@@ -47,7 +51,7 @@ function validated(db: MockDatabase, body: Record<string, unknown>) {
     throw errors.conflict('error.periodClosed');
   }
   return {
-    date, category, amount, billPhoto: photo?.uri ? { ...photo, serverReceivedAt: nowISO() } : undefined, remark: remark || undefined,
+    date, category, categoryOther: category === 'OTHER' ? other : undefined, amount, billPhoto: photo?.uri ? { ...photo, serverReceivedAt: nowISO() } : undefined, remark: remark || undefined,
     vehicleId: typeof body.vehicleId === 'string' && body.vehicleId ? body.vehicleId : undefined, siteId: typeof body.siteId === 'string' && body.siteId ? body.siteId : undefined,
   };
 }
@@ -94,6 +98,30 @@ export const hrRoutes: Route[] = [
   {
     method: 'GET', path: '/me/expense-balance', permissions: [P.EXPENSE_VIEW],
     handler: ({ db, me, query }) => expenseBalance(db, me().employeeId, monthOf(query) ?? istDate(nowISO()).slice(0, 7)),
+  },
+  {
+    // Money received from management (adds to in-hand). Only people who may record it (front office).
+    method: 'POST', path: '/me/advances', permissions: [P.ADVANCE_RECEIVE],
+    handler: ({ db, me, body }) => {
+      const amount = num(body.amount, 'amount', 1);
+      if (!Number.isInteger(amount)) {
+        throw errors.validation('validation.number', { field: 'amount' });
+      }
+      const giver = db.collection('users').get(str(body.givenBy, 'givenBy'));
+      if (!giver || !giver.permissions.includes(P.FINANCE_AMOUNTS)) {
+        throw errors.validation('validation.pattern');
+      }
+      const date = typeof body.date === 'string' && !Number.isNaN(Date.parse(body.date)) ? body.date : nowISO();
+      if (istDate(date) > istDate(nowISO())) {
+        throw errors.validation('error.futureDate');
+      }
+      return db.collection('advances').insert({ employeeId: me().employeeId, amount, date, givenBy: giver.id, remark: typeof body.remark === 'string' && body.remark.trim() ? body.remark.trim() : undefined });
+    },
+  },
+  {
+    // Who can hand over money: users who see finance amounts (MD / accounts).
+    method: 'GET', path: '/me/advance-givers', permissions: [P.ADVANCE_RECEIVE],
+    handler: ({ db }) => db.collection('users').where(u => u.permissions.includes(P.FINANCE_AMOUNTS)).map(u => ({ id: u.id, name: u.name, designation: db.collection('employees').get(u.employeeId)?.designation ?? '' })),
   },
   {
     method: 'GET', path: '/me/advances', permissions: [P.EXPENSE_VIEW],

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Expense } from '@/domain/models';
+import { Expense, LiftInput } from '@/domain/models';
 import { ExpenseBalance } from '@/domain/models/views';
 import { CustomerTabName, DateRange, ExpenseInput, repositories as r, TabParams, VehicleFilters, VehicleTabName } from '@/data/repositories';
 import { qk } from './queryKeys';
@@ -35,6 +35,9 @@ export const useLedgerStatement = (id: string, range: Partial<DateRange> = {}) =
 export const useMyExpenses = (month?: string) => useQuery({ queryKey: qk.expenseMonth(month), queryFn: () => r.hr.myExpenses(month) });
 export const useExpenseBalance = (month?: string) => useQuery({ queryKey: qk.expenseBalanceMonth(month), queryFn: () => r.hr.expenseBalance(month) });
 export const useMyAdvances = (month?: string) => useQuery({ queryKey: qk.advances(month), queryFn: () => r.hr.myAdvances(month) });
+export const useAddLift = () => useApiMutation((v: { id: string; input: LiftInput }) => r.history.addLift(v.id, v.input), [['vehicleTab']]);
+export const useAdvanceGivers = (enabled = true) => useQuery({ queryKey: ['advanceGivers'], queryFn: () => r.hr.advanceGivers(), enabled });
+export const useReceiveMoney = () => useApiMutation((i: { amount: number; givenBy: string; date?: string }) => r.hr.receiveMoney(i), [['expenseBalance'], ['advances']]);
 export const useTeamExpenses = (month?: string) => useQuery({ queryKey: qk.teamExpenses(month), queryFn: () => r.hr.teamExpenses(month) });
 export const useTeamEmployeeExpenses = (id: string, month?: string) => useQuery({ queryKey: qk.teamEmployee(id, month), queryFn: () => r.hr.teamEmployeeExpenses(id, month), enabled: !!id });
 

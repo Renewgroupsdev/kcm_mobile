@@ -16,7 +16,7 @@ export function GadarAddScreen({ route }: { route?: { params?: { id?: string } }
         <>
           {vm.readOnly ? <AppText color="warning">{t('gadar.readOnly')}</AppText> : null}
           {vm.error ? <AppText color="danger">{vm.error}</AppText> : null}
-          {vm.readOnly ? null : <DynamicForm schema={vm.schema} context={{ permissions: vm.permissions }} initialValues={vm.initialValues} onSubmit={vm.submit} submitting={vm.submitting} />}
+          {vm.readOnly ? null : <DynamicForm schema={vm.schema} context={{ permissions: vm.permissions, loadOptions: vm.loadOptions }} initialValues={vm.initialValues} onSubmit={vm.submit} submitting={vm.submitting} />}
         </>
       )}
     </ScreenContainer>

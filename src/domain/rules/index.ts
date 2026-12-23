@@ -15,3 +15,5 @@ export * from './ledger';
 export * from './expense';
 export * from './transfer';
 export * from './telemetry';
+export * from './attendance';
+export * from './spend';

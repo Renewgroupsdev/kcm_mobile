@@ -16,11 +16,13 @@ export const EP = {
 
   gadars: '/gadars', holdings: '/holdings', siteLogs: (vid: string, sid: string) => `/vehicles/${vid}/sites/${sid}/logs`, sitePnl: '/finance/site-pnl', customerPnl: '/finance/customer-pnl', vehiclePnlDetail: (id: string) => `/finance/vehicle-pnl/${id}`, ledgers: '/ledgers', ledgerEntries: (id: string) => `/ledgers/${id}/entries`, gadarSummary: '/gadars/summary', gadarErection: (id: string) => `/gadar-erections/${id}`, gadarErections: '/gadar-erections',
 
-  vehicles: '/vehicles', vehicleHistory: (id: string) => `/vehicles/${id}/history`, customers: '/customers', customerHistory: (id: string) => `/customers/${id}/history`,
+  vehicles: '/vehicles', vehicleHistory: (id: string) => `/vehicles/${id}/history`, vehicleLifts: (id: string) => `/vehicles/${id}/lifts`, customers: '/customers', customerHistory: (id: string) => `/customers/${id}/history`,
 
   financeSummary: '/finance/summary', vehiclePnl: '/finance/vehicle-pnl', ledger: (partyId: string) => `/ledgers/${partyId}`,
 
-  myExpenses: '/me/expenses', expense: (id: string) => `/expenses/${id}`, myAdvances: '/me/advances', teamExpenses: '/expenses/team', teamEmployeeExpenses: (id: string) => `/expenses/team/${id}`, expenses: '/expenses', expenseBalance: '/me/expense-balance', myPayslips: '/me/payslips',
+  myExpenses: '/me/expenses', expense: (id: string) => `/expenses/${id}`, myAdvances: '/me/advances', advanceGivers: '/me/advance-givers', teamExpenses: '/expenses/team', teamEmployeeExpenses: (id: string) => `/expenses/team/${id}`, expenses: '/expenses', expenseBalance: '/me/expense-balance', myPayslips: '/me/payslips',
+  staffRoster: '/frontoffice/staff', attendanceBulk: '/frontoffice/attendance/bulk', leaveStart: '/frontoffice/leave/start', leaveRejoin: '/frontoffice/leave/rejoin',
+  staffMonthAttendance: (employeeId: string) => `/frontoffice/staff/${employeeId}/attendance`, proxyExpenses: '/frontoffice/expenses', staffEmployees: '/frontoffice/employees', workSummary: '/frontoffice/work-summary', assignOptions: '/frontoffice/assign-options', assignedJobs: '/frontoffice/assignments', assignedJob: (id: string) => `/frontoffice/assignments/${id}`,
   payslip: (id: string) => `/payslips/${id}`, myVehicleDocs: '/me/vehicle-documents',
 
   items: '/items', itemByBarcode: (code: string) => `/items/by-barcode/${code}`, itemStock: (id: string) => `/items/${id}/stock`,

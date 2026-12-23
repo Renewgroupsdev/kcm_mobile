@@ -18,6 +18,8 @@ export * from './FinanceScreen';
 export * from './LedgerScreen';
 export * from './ExpenseListScreen';
 export * from './ExpenseAddScreen';
+export * from './ExpenseAnalysisScreen';
+export * from './LiftAddScreen';
 export * from './PayslipScreens';
 export * from './DriverDocsScreen';
 export * from './ExpenseTeamScreens';

@@ -28,11 +28,12 @@ const photo = { uri: 'file:///bill.jpg', capturedAt: nowISO() };
 const body = (o: object = {}) => ({ date: nowISO(), category: 'REPAIR', amount: 50_000, billPhoto: photo, ...o });
 
 describe('expense rules', () => {
-  const cfg = { monthlyLimitPaise: 3_000_000, mode: 'LIMIT' as const, noBillCategories: ['FOOD'], noBillBelowPaise: 20_000, monthCloseDay: 15 };
+  const cfg = { monthlyLimitPaise: 3_000_000, mode: 'LIMIT' as const, noBillCategories: ['FOOD'], noBillBelowPaise: 20_000, billMandatory: true, monthCloseDay: 15 };
   it('bill needed unless small food', () => {
     expect(billRequired(cfg, 'FOOD', 19_999)).toBe(false);
     expect(billRequired(cfg, 'FOOD', 20_000)).toBe(true);
     expect(billRequired(cfg, 'REPAIR', 100)).toBe(true);
+    expect(billRequired({ ...cfg, billMandatory: false }, 'REPAIR', 100)).toBe(false);
   });
   it('future date, period lock, limit crossing, tone', () => {
     expect(isFutureDate('2026-12-22', '2026-12-21')).toBe(true);
@@ -55,13 +56,17 @@ describe('employee expenses (Divya)', () => {
     db.collection('expenses').update(added.id, { status: 'REJECTED' });
     expect((await d.get<ExpenseBalance>('/me/expense-balance')).balance).toBe(before.balance);
   });
-  it('validates bill photo, future date, Other remark', async () => {
+  it('bill photo is optional; future date and Other remark are checked', async () => {
     const d = as(ID.uEmployee);
-    expect((await fail(d.post('/expenses', body({ billPhoto: undefined })))).messageKey).toBe('validation.photoRequired');
+    await d.post('/expenses', body({ billPhoto: undefined }));
     await d.post('/expenses', body({ billPhoto: undefined, category: 'FOOD', amount: 15_000 }));
     const future = new Date(Date.now() + 3 * 86_400_000).toISOString();
     expect((await fail(d.post('/expenses', body({ date: future })))).messageKey).toBe('error.futureDate');
-    expect((await fail(d.post('/expenses', body({ category: 'OTHER' })))).messageKey).toBe('validation.remarkRequired');
+    expect((await fail(d.post('/expenses', body({ category: 'OTHER' })))).messageKey).toBe('validation.otherRequired');
+    expect((await fail(d.post('/expenses', body({ category: 'OTHER', categoryOther: 'ab' })))).messageKey).toBe('validation.otherRequired');
+    const ok = (await d.post('/expenses', body({ category: 'OTHER', categoryOther: '  Gate  pass ', billPhoto: undefined }))) as { categoryOther?: string };
+    expect(ok.categoryOther).toBe('Gate pass');
+    expect(((await d.post('/expenses', body({ category: 'FOOD', categoryOther: 'x', billPhoto: undefined }))) as { categoryOther?: string }).categoryOther).toBeUndefined();
   });
   it('crossing the monthly limit flips overLimit', async () => {
     const d = as(ID.uEmployee);

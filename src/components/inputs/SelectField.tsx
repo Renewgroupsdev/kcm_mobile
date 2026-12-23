@@ -21,6 +21,8 @@ interface BaseProps {
   options: SelectOption[];
   loading?: boolean;
   disabled?: boolean;
+  /** Always show the search box (default: only for more than 6 options). */
+  searchable?: boolean;
 }
 
 export interface SelectFieldProps extends BaseProps { value?: string; onChange: (v: string) => void }
@@ -61,7 +63,7 @@ function useFiltered(options: SelectOption[]) {
 }
 
 /** Single select in a searchable bottom sheet. */
-export function SelectField({ label, helper, error, required, placeholder, options, value, onChange, loading, disabled }: SelectFieldProps) {
+export function SelectField({ label, helper, error, required, placeholder, options, value, onChange, loading, disabled, searchable }: SelectFieldProps) {
   const s = useStyles();
   const c = useTheme().colors;
   const { t } = useTranslation();
@@ -74,7 +76,7 @@ export function SelectField({ label, helper, error, required, placeholder, optio
     <FieldShell label={label} helper={helper} error={error} required={required}>
       <Trigger {...{ label, error, c, s, disabled }} text={selected?.label ?? placeholder ?? t('field.select')} muted={!selected} onPress={() => setOpen(true)} />
       <BottomSheet visible={open} onClose={close} title={label}>
-        {options.length > 6 ? <SearchBar value={q} onChangeText={setQ} placeholder={t('field.searchOptions')} /> : null}
+        {searchable || options.length > 6 ? <SearchBar value={q} onChangeText={setQ} placeholder={t('field.searchOptions')} /> : null}
         <FlatList
           style={s.list}
           data={list}

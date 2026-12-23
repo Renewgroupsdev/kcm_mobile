@@ -3,13 +3,13 @@ import { z } from 'zod';
 import { hasPermission, PermissionMode } from '@/core/permissions/usePermission';
 import { User } from '@/domain/models';
 
-export type ScreenModule = 'common' | 'accounts' | 'inventory' | 'tracking' | 'auth';
+export type ScreenModule = 'common' | 'accounts' | 'inventory' | 'tracking' | 'auth' | 'frontoffice';
 
 /** One screen, registered once. Navigation (tabs, menu, deep links) refers to it by `id` only. */
 export interface ScreenDef {
   /** 'accounts.worklog.list' */
   id: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   component: React.ComponentType<any>;
   titleKey: string;
   icon?: string;

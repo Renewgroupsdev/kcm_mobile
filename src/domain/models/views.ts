@@ -79,7 +79,9 @@ export interface FinanceSummary { month: string; income: Paise; expense: Paise; 
 export interface VehiclePnLRow { vehicleId: string; vehicleName: string; month: string; income: Paise; expense: Paise; profit: Paise; isLoss: boolean }
 export type LedgerRow = LedgerEntry & { balance: Paise };
 
-export interface ExpenseBalance { given: Paise; spent: Paise; balance: Paise; monthSpent: Paise; monthlyLimit: Paise; mode: 'LIMIT' | 'ALLOWANCE'; overLimit: boolean }
+/** balance = given (received) - spent (own) - staffGiven (entered for staff, paid from this person's hand). */
+export interface ExpenseBalance { given: Paise; spent: Paise; staffGiven: Paise; balance: Paise; monthSpent: Paise; monthlyLimit: Paise; mode: 'LIMIT' | 'ALLOWANCE'; overLimit: boolean }
+export interface AdvanceGiver { id: string; name: string; designation: string }
 export type AdvanceView = ExpenseAdvance & { givenByName: string };
 export interface TeamExpenseRow extends ExpenseBalance { employeeId: string; name: string; designation: string }
 export interface TeamEmployeeExpenses { employee: Employee; balance: ExpenseBalance; expenses: Expense[]; advances: ExpenseAdvance[] }

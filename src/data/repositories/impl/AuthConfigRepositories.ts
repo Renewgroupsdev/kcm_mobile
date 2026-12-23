@@ -22,7 +22,7 @@ export class ApiConfigRepository implements ConfigRepository {
   getWidgets() { return api.get<DashboardWidget[]>(EP.widgets); }
   getForm(id: string) { return api.get<FormSchema>(EP.form(id)); }
   getMaster(typeWithQuery: string) {
-    const [type, qs] = typeWithQuery.split('?');
+    const [type, qs] = typeWithQuery.replace(/^masters\//, '').split('?');
     const query = qs ? Object.fromEntries(new URLSearchParams(qs).entries()) : undefined;
     return api.get<SelectOption[]>(EP.masters(type), query);
   }

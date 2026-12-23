@@ -8,7 +8,7 @@ import { workflowDefs } from './workflows';
 export const appConfig: AppConfig = {
   overtime: { divisorDays: 26, divisorHours: 21 },
   eway: { minLimitPaise: 5_000_000, machinerySpecialLimitPaise: 5_000_000_000 },
-  expense: { monthlyLimitPaise: 3_000_000, mode: 'LIMIT', noBillCategories: ['FOOD'], noBillBelowPaise: 20_000 },
+  expense: { monthlyLimitPaise: 3_000_000, mode: 'LIMIT', noBillCategories: ['FOOD'], noBillBelowPaise: 20_000, billMandatory: false },
   worklog: { allowGallery: false },
   inventory: { lowStockQty: 3, idleDays: 90, grnChecklist: ['invoiceReceived', 'ewayNoted', 'vehicleNoted', 'packagingOk'] },
   taxReminder: { periodDays: 45, fromDay: 30, toDay: 40 },
@@ -21,7 +21,8 @@ export const appConfig: AppConfig = {
     { stage: 1, role: 'STORES_APPROVER' }, { stage: 2, role: 'PURCHASE_APPROVER' },
     { stage: 3, role: 'CHIEF_ACCOUNTANT' }, { stage: 4, role: 'MD' },
   ],
-  languages: ['en', 'ta', 'hi'], callListHourLocal: '09:00', workflows: workflowDefs, ewayReminderHours: 6, serviceIntervalHours: 250,
+  frontOffice: { staffRoles: ['OPERATOR', 'DRIVER', 'EMPLOYEE'], assignRoles: ['OPERATOR', 'DRIVER'] },
+  languages: ['en', 'ta', 'hi', 'bn'], callListHourLocal: '09:00', workflows: workflowDefs, ewayReminderHours: 6, serviceIntervalHours: 250,
 };
 
 const centers = siteCenters;
@@ -39,6 +40,7 @@ const demos: Demo[] = [
   { id: ID.uOperator, name: 'Selvam', phone: '9000000008', roles: ['OPERATOR'], designation: 'Crane Operator', salary: 28000, scope: { vehicleIds: [ID.craneA], siteIds: [ID.site1], storeIds: [] }, lang: 'ta' },
   { id: ID.uDriver, name: 'Prakash', phone: '9000000009', roles: ['DRIVER'], designation: 'Truck Driver', salary: 26000, scope: { vehicleIds: [ID.truckB], siteIds: [ID.site2], storeIds: [] } },
   { id: ID.uEmployee, name: 'Divya', phone: '9000000010', roles: ['EMPLOYEE'], designation: 'Office Assistant', salary: 22000 },
+  { id: ID.uFront, name: 'Meena', phone: '9000000011', roles: ['FRONT_OFFICE'], designation: 'Front Office Executive', salary: 24000 },
 ];
 
 /** Demo users (password "1234"), org, parties and master config. */

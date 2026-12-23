@@ -15,6 +15,8 @@ export interface ScreenContainerProps extends PropsWithChildren {
   onRefresh?: () => void;
   /** Sticky area below content (e.g. primary action). */
   footer?: ReactNode;
+  /** Slim footer for screens inside the bottom tabs (tab bar already covers the safe area): small padding, no extra bottom inset. */
+  compactFooter?: boolean;
 }
 
 const useStyles = makeStyles(t => ({
@@ -22,12 +24,13 @@ const useStyles = makeStyles(t => ({
   header: { backgroundColor: t.colors.primary },
   flex: { flex: 1 },
   content: { padding: t.spacing.lg, paddingBottom: t.spacing.xxl },
+  footerCompact: { paddingHorizontal: t.spacing.lg, paddingVertical: t.spacing.sm, backgroundColor: t.colors.surface, borderTopWidth: 1, borderTopColor: t.colors.border },
   footer: { padding: t.spacing.lg, backgroundColor: t.colors.surface, borderTopWidth: 1, borderTopColor: t.colors.border },
 }));
 
 /** Screen frame: safe area, header, keyboard-aware scroll, pull-to-refresh, footer. */
 export function ScreenContainer({
-  title, subtitle, onBack, headerRight, scroll = true, refreshing, onRefresh, footer, children,
+  title, subtitle, onBack, headerRight, scroll = true, refreshing, onRefresh, footer, compactFooter, children,
 }: ScreenContainerProps) {
   const s = useStyles();
   const theme = useTheme();
@@ -48,7 +51,7 @@ export function ScreenContainer({
         ) : (
           <View style={s.flex}>{children}</View>
         )}
-        {footer ? <SafeAreaView edges={['bottom']} style={s.footer}>{footer}</SafeAreaView> : null}
+        {footer ? <SafeAreaView edges={compactFooter ? [] : ['bottom']} style={compactFooter ? s.footerCompact : s.footer}>{footer}</SafeAreaView> : null}
       </KeyboardAvoidingView>
     </View>
   );

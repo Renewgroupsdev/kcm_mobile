@@ -8,10 +8,10 @@ describe('seed', () => {
     await db.init(seedDatabase);
   });
 
-  it('has a demo user for each of the 10 roles with password 1234', () => {
+  it('has a demo user for each of the 11 roles with password 1234', () => {
     const users = db.collection('users').all();
-    expect(users).toHaveLength(10);
-    expect(new Set(users.flatMap(u => u.roles)).size).toBe(10);
+    expect(users).toHaveLength(11);
+    expect(new Set(users.flatMap(u => u.roles)).size).toBe(11);
     expect(db.collection('accounts').all().every(a => a.password === '1234')).toBe(true);
   });
 
@@ -42,8 +42,8 @@ describe('seed', () => {
     expect(oil.map(l => l.rate)).toContain(65000);
   });
 
-  it('12 forms, 7 alerts, next FR number continues', () => {
-    expect(db.collection('forms').count()).toBe(12);
+  it('13 forms, 7 alerts, next FR number continues', () => {
+    expect(db.collection('forms').count()).toBe(13);
     expect(db.collection('alerts').count()).toBe(7);
     expect(db.nextNumber('FR', 2026)).toBe('FR/2026/0043');
   });
